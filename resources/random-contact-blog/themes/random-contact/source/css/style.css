@@ -16,6 +16,9 @@
   --codename: #c81e4f;
   --code-bg: #eceff4;
   --button-bg: #3d639c;
+  --code-keyword: #b01e4c;
+  --code-string: #1c6b45;
+  --code-name: #2f5c9e;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
@@ -31,6 +34,9 @@
     --codename: #ff8bab;
     --code-bg: #262d39;
     --button-bg: #4573ae;
+    --code-keyword: #ff8bab;
+    --code-string: #8fd3ae;
+    --code-name: #8fbdec;
     color-scheme: dark;
   }
 }
@@ -145,6 +151,16 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.02em; margin: 0; 
 .prose li + li { margin-top: 4px; }
 .prose img { border-radius: 12px; }
 .prose code { background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
+.prose h4 { margin: 1.75em 0 0.5em; font-size: 1.0625rem; }
+.prose pre { overflow-x: auto; padding: 16px; border-radius: 12px; background: var(--code-bg); line-height: 1.55; }
+.prose pre code { padding: 0; background: none; font-size: 0.875rem; }
+.prose code { font-family: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", monospace; }
+.prose table { width: 100%; border-collapse: collapse; }
+.prose th, .prose td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); text-align: left; }
+.hljs-comment { color: var(--muted); }
+.hljs-keyword, .hljs-literal { color: var(--code-keyword); }
+.hljs-string { color: var(--code-string); }
+.hljs-title, .hljs-name, .hljs-attr, .hljs-type { color: var(--code-name); }
 .post-nav {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
   margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
