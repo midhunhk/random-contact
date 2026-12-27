@@ -1,0 +1,56 @@
+<%
+const isPost = is_post();
+const heading = isPost || page.title ? page.title
+  : is_archive() ? 'All posts' + (page.year ? ' from ' + page.year : '')
+  : is_tag() ? 'Posts tagged ' + page.tag : '';
+const pageTitle = heading ? heading + ' | ' + config.title : config.title;
+const summary = page.summary || config.description;
+const image = full_url_for(page.cover || theme.social_image);
+%>
+<!DOCTYPE html>
+<html lang="<%= config.language %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= summary %>">
+  <meta name="theme-color" content="#2f477c">
+  <link rel="canonical" href="<%= full_url_for(page.path).replace(/index\.html$/, '') %>">
+  <link rel="icon" href="<%= url_for('/icon.png') %>">
+  <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('/atom.xml') %>">
+  <link rel="stylesheet" href="<%= url_for('/css/style.css') %>">
+  <meta property="og:type" content="<%= isPost ? 'article' : 'website' %>">
+  <meta property="og:title" content="<%= heading || config.title %>">
+  <meta property="og:description" content="<%= summary %>">
+  <meta property="og:url" content="<%= full_url_for(page.path).replace(/index\.html$/, '') %>">
+  <meta property="og:image" content="<%= image %>">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="<%= url_for('/') %>">
+        <img src="<%= url_for('/icon.png') %>" alt="" width="36" height="36">
+        <%= config.title %>
+      </a>
+      <nav aria-label="Main">
+        <a href="<%= url_for('/archives/') %>">Archive</a>
+        <a href="<%= theme.github %>">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content"><%- body %></main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2013&ndash;<%= date(Date.now(), 'YYYY') %> Midhun Harikumar</p>
+      <nav aria-label="Footer">
+        <a href="<%= theme.play_store %>">Google Play</a>
+        <a href="<%= theme.github %>/blob/main/VersionHistory.md">Version history</a>
+        <a href="<%= theme.privacy_policy %>">Privacy policy</a>
+        <a href="<%= url_for('/atom.xml') %>">Feed</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,9 +1,11 @@
 ---
 title: Version 3.1 Released
 date: 2018-04-08 00:27:05
-tags:
+tags: release
+codename: Telephone
+cover: /images/feature_graphic_v2.png
+summary: WhatsApp integration, friendlier last contacted dates and a landscape layout.
 ---
-<img alt="Random Contact" src="/random-contact/images/feature_graphic_v2.png"/>
 Version 3.1 codenamed 'telephone' is complete and available for download.
 
 The changelog for this release are below.

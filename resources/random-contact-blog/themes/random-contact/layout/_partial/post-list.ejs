@@ -1,0 +1,15 @@
+<ol class="post-list">
+  <% posts.each(post => { %>
+  <li>
+    <time datetime="<%= date_xml(post.date) %>"><%= date(post.date) %></time>
+    <div>
+      <h2><a href="<%= url_for(post.path) %>"><%= post.title %></a></h2>
+      <% if (post.codename) { %><p class="codename"><%= post.codename %></p><% } %>
+      <p><%= post.summary %></p>
+    </div>
+  </li>
+  <% }) %>
+</ol>
+<% if (page.total > 1) { %>
+<nav class="pagination" aria-label="Pages"><%- paginator({ prev_text: 'Newer', next_text: 'Older' }) %></nav>
+<% } %>
