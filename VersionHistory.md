@@ -1,5 +1,12 @@
 ## Random Contact Version History
 
+### Version 6.0 (Comet)
+
+#### Random Contact 6.0.0 [Unreleased]
+- #38 Pick random contacts from a label in your contacts app
+- #60 Upgrade to lib-aeapps 6.0
+- Requires Android 8.0 or newer
+
 ### Version 5.2 (Pulsar)
 
 #### Random Contact 5.2.0 [Nov 2026]

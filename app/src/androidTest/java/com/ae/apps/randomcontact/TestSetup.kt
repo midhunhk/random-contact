@@ -46,4 +46,17 @@ object TestSetup {
         prepareApp()
         return ActivityScenario.launch(MainActivity::class.java)
     }
+
+    /** Runs [block] with the shell's right to edit contacts, which the app itself does not have. */
+    fun <T> withWriteAccess(block: () -> T): T {
+        instrumentation.uiAutomation.adoptShellPermissionIdentity(
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS
+        )
+        try {
+            return block()
+        } finally {
+            instrumentation.uiAutomation.dropShellPermissionIdentity()
+        }
+    }
 }

@@ -1,12 +1,15 @@
 package com.ae.apps.randomcontact.contacts
 
+import com.ae.apps.lib.common.models.ContactInfo
 import com.ae.apps.lib.testing.FakeContactsRepository
 import com.ae.apps.lib.testing.FakePreferenceStore
 import com.ae.apps.lib.testing.testContact
+import com.ae.apps.lib.testing.testLabel
 import com.ae.apps.randomcontact.preferences.AppPreferences
 import com.ae.apps.randomcontact.room.entities.ContactGroup
 import com.ae.apps.randomcontact.room.repositories.ContactGroupRepository
 import com.ae.apps.randomcontact.utils.DEFAULT_CONTACT_GROUP
+import com.ae.apps.randomcontact.utils.labelSelection
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -124,6 +127,50 @@ class RandomContactProviderTest {
     }
 
     @Test
+    fun label_goesThroughItsContactsOnly() = runTest {
+        selectLabel(testContact("1", labelIds = listOf("5")), testContact("2"), testContact("3", labelIds = listOf("5")))
+
+        repeat(REPEATS) {
+            assertEquals(setOf("1", "3"), List(2) { nextId() }.toSet())
+        }
+        verify(groups, never()).findContactGroupById(anyString())
+    }
+
+    @Test
+    fun label_skipsContactsThatLostItMeanwhile() = runTest {
+        selectLabel(testContact("1", labelIds = listOf("5")), testContact("2", labelIds = listOf("5")))
+        val first = nextId()
+        val other = if (first == "1") "2" else "1"
+        contacts.contacts = listOf(testContact(first, labelIds = listOf("5")), testContact(other))
+
+        repeat(REPEATS) { assertEquals(first, nextId()) }
+    }
+
+    @Test
+    fun labelWithoutPhoneNumbers_isReported() = runTest {
+        selectLabel(testContact("1"), testContact("2", phoneNumbers = emptyList(), labelIds = listOf("5")))
+
+        assertEquals(RandomContactResult.NobodyInLabel, provider.nextContact())
+        assertEquals(labelSelection("5"), appPreferences.selectedContactGroup())
+    }
+
+    @Test
+    fun deletedLabel_fallsBackToAllContacts() = runTest {
+        appPreferences.setSelectedContactGroup(labelSelection("5"))
+
+        assertEquals(setOf("1", "2", "3"), List(3) { nextId() }.toSet())
+        assertEquals(DEFAULT_CONTACT_GROUP, appPreferences.selectedContactGroup())
+    }
+
+    @Test
+    fun switchingFromAllContactsToALabel_startsOver() = runTest {
+        nextId()
+        selectLabel(testContact("1"), testContact("2", labelIds = listOf("5")), testContact("3"))
+
+        assertEquals("2", nextId())
+    }
+
+    @Test
     fun missingPermission_isPassedOn() {
         contacts.error = SecurityException()
 
@@ -131,6 +178,12 @@ class RandomContactProviderTest {
     }
 
     private suspend fun nextId() = (provider.nextContact() as RandomContactResult.Found).contact.id
+
+    private suspend fun selectLabel(vararg addressBook: ContactInfo) {
+        contacts.labels = listOf(testLabel(id = "5"))
+        contacts.contacts = addressBook.toList()
+        appPreferences.setSelectedContactGroup(labelSelection("5"))
+    }
 
     private suspend fun selectGroup(memberIds: String) {
         appPreferences.setSelectedContactGroup(GROUP_ID)

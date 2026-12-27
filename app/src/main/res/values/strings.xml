@@ -37,6 +37,13 @@
     <string name="str_opening_contact">Opening contact in Contacts app</string>
     <string name="str_whatsapp_contact_not_found">WhatsApp contact with this number not found. Make sure it has country code.</string>
     <string name="str_no_app_for_action">No app found to open this</string>
+    <string name="str_labels_title">Labels</string>
+    <string name="str_labels_desc">From your contacts app, where you can add and edit them.</string>
+    <string name="str_label_no_contacts">Nobody with the selected label has a phone number</string>
+    <plurals name="str_label_members">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
     <string name="str_last_contacted_on">Last contacted</string>
     <string name="str_contact_now">Contact Now</string>
     <string name="str_top_contacted">Top frequently contacted</string>
@@ -55,7 +62,7 @@
     <string name="str_contact_group_create_title">Create Group</string>
     <string name="str_contact_group_edit_title">Edit Group</string>
     <string name="str_privacy_policy">Privacy Policy</string>
-    <string name="str_select_contact_group">Select a group to generate Random Contacts from, or create a new contact group.</string>
+    <string name="str_select_contact_group">Select a group or label to generate Random Contacts from, or create a new contact group.</string>
     <string name="str_empty_list_groups">No Custom Groups created so far.</string>
     <string name="str_empty_list_create">Create a new group with this button.</string>
     <string name="str_empty_list_members">Select members to be part of this group.</string>

@@ -43,10 +43,13 @@ class AppPreferences(private val store: PreferenceStore) {
         )
     }
 
-    /** The id of the selected contact group, or [DEFAULT_CONTACT_GROUP] for all contacts. */
+    /**
+     * What to pick random contacts from: the id of a contact group, a label (see
+     * [com.ae.apps.randomcontact.utils.labelSelection]), or [DEFAULT_CONTACT_GROUP] for all contacts.
+     */
     suspend fun selectedContactGroup(): String = store.get(SELECTED_CONTACT_GROUP)
 
-    /** Emits the id of the selected contact group now and whenever it changes. */
+    /** Emits [selectedContactGroup] now and whenever it changes. */
     fun observeSelectedContactGroup(): Flow<String> = store.observe(SELECTED_CONTACT_GROUP)
 
     suspend fun setSelectedContactGroup(groupId: String) = withContext(NonCancellable) {

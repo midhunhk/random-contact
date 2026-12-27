@@ -1,6 +1,5 @@
 package com.ae.apps.randomcontact
 
-import android.Manifest
 import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.graphics.Bitmap
@@ -15,7 +14,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.ae.apps.randomcontact.preferences.AppPreferences
 import com.ae.apps.randomcontact.room.AppDatabase
 import com.ae.apps.randomcontact.room.entities.ContactGroup
@@ -37,14 +35,13 @@ class ContactPhotoTest {
         const val TIMEOUT_MILLIS = 5000L
     }
 
-    private val uiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
     private val resolver = TestSetup.context.contentResolver
     private var rawContactUri: Uri? = null
 
     @Before
     fun setUp() {
         TestSetup.prepareApp()
-        val contactId = withWriteAccess { insertContactWithRedPhoto() }
+        val contactId = TestSetup.withWriteAccess { insertContactWithRedPhoto() }
         runBlocking {
             AppDatabase.getInstance(TestSetup.context).contactGroupDao()
                 .insert(ContactGroup(id = 1, name = "Photo", selectedContacts = contactId))
@@ -54,7 +51,7 @@ class ContactPhotoTest {
 
     @After
     fun tearDown() {
-        withWriteAccess { rawContactUri?.let { resolver.delete(it, null, null) } }
+        TestSetup.withWriteAccess { rawContactUri?.let { resolver.delete(it, null, null) } }
         TestSetup.prepareApp()
     }
 
@@ -112,19 +109,6 @@ class ContactPhotoTest {
         )!!.use { cursor ->
             check(cursor.moveToFirst()) { "The contact was not created" }
             cursor.getString(0)
-        }
-    }
-
-    /** Runs [block] with the shell's right to edit contacts, which the app itself does not have. */
-    private fun <T> withWriteAccess(block: () -> T): T {
-        uiAutomation.adoptShellPermissionIdentity(
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.WRITE_CONTACTS
-        )
-        try {
-            return block()
-        } finally {
-            uiAutomation.dropShellPermissionIdentity()
         }
     }
 }
