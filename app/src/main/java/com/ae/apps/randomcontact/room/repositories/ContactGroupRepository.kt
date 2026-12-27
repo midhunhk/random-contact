@@ -7,9 +7,7 @@ interface ContactGroupRepository {
 
     fun getAllContactGroups(): LiveData<List<ContactGroup>>
 
-    fun findContactGroupById(contactId:String): ContactGroup?
-
-    fun getContactGroupCount(): Int
+    suspend fun findContactGroupById(contactId:String): ContactGroup?
 
     suspend fun createContactGroup(contactGroup: ContactGroup)
 

@@ -31,6 +31,12 @@
     <string name="str_contact_count">0</string>
     <string name="str_empty_contact_list">Contacts list is empty</string>
     <string name="str_group_contacts_not_found">None of the contacts in the selected group were found</string>
+    <string name="str_group_enter_name">Please enter group name</string>
+    <string name="str_group_select_contacts">Please select contacts for this group</string>
+    <string name="str_contact_not_found">Contact not found</string>
+    <string name="str_opening_contact">Opening contact in Contacts app</string>
+    <string name="str_whatsapp_contact_not_found">WhatsApp contact with this number not found. Make sure it has country code.</string>
+    <string name="str_no_app_for_action">No app found to open this</string>
     <string name="str_last_contacted_on">Last contacted</string>
     <string name="str_contact_now">Contact Now</string>
     <string name="str_top_contacted">Top frequently contacted</string>
@@ -57,10 +63,6 @@
     <string name="str_dialog_delete">Delete</string>
     <string name="str_dialog_cancel">Cancel</string>
     <string name="str_dialog_ok">OK</string>
-    <string name="str_multi_contact_title">Select Contacts</string>
-    <string name="str_multi_contact_continue">Continue</string>
-    <string name="str_multi_contact_validation">Please select at least one contact</string>
-    <string name="str_multi_contact_no_contacts">No Contacts to display</string>
     <string name="str_bottom_message_title">Major Update</string>
 
     <string name="str_bottom_message_content">

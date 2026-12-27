@@ -6,37 +6,34 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.ae.apps.lib.api.contacts.ContactsApiGateway
-import com.ae.apps.lib.api.contacts.types.ContactInfoFilterOptions
-import com.ae.apps.lib.api.contacts.types.ContactsDataConsumer
 import com.ae.apps.lib.common.models.ContactInfo
-import com.ae.apps.lib.common.utils.CommonUtils
-import com.ae.apps.lib.common.utils.ContactUtils.showContactInAddressBook
+import com.ae.apps.lib.common.utils.isPackageInstalled
+import com.ae.apps.lib.common.utils.showContact
 import com.ae.apps.randomcontact.R
 import com.ae.apps.randomcontact.adapters.ContactDetailsRecyclerAdapter
-import com.ae.apps.randomcontact.contacts.RandomContactApiGatewayImpl
-import com.ae.apps.randomcontact.contacts.RandomContactsApiGatewayFactory
+import com.ae.apps.randomcontact.contacts.RandomContactProvider
+import com.ae.apps.randomcontact.contacts.RandomContactResult
 import com.ae.apps.randomcontact.databinding.FragmentRandomContactBinding
-import com.ae.apps.randomcontact.preferences.AppPreferences
-import com.ae.apps.randomcontact.room.AppDatabase
-import com.ae.apps.randomcontact.room.repositories.ContactGroupRepositoryImpl
 import com.ae.apps.randomcontact.utils.PACKAGE_NAME_WHATSAPP
-import org.jetbrains.anko.doAsync
-import org.jetbrains.anko.uiThread
+import com.ae.apps.randomcontact.utils.showIfFailed
+import com.ae.apps.randomcontact.utils.showShortToast
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * RandomContactFragment
  * This fragment is responsible for showing the random contact details
  */
-class RandomContactFragment : Fragment(), ContactsDataConsumer {
+class RandomContactFragment : Fragment() {
 
-    private lateinit var contactsApi: ContactsApiGateway
     private lateinit var binding: FragmentRandomContactBinding
     private lateinit var recyclerAdapter: ContactDetailsRecyclerAdapter
     private var currentContact: ContactInfo? = null
+    private var loadingJob: Job? = null
 
     companion object {
 
@@ -46,7 +43,7 @@ class RandomContactFragment : Fragment(), ContactsDataConsumer {
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentRandomContactBinding.inflate(inflater, container, false)
 
         setupRecyclerView()
@@ -55,30 +52,9 @@ class RandomContactFragment : Fragment(), ContactsDataConsumer {
         return binding.root
     }
 
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setUpContactsApi()
-    }
-
-    private fun setUpContactsApi() {
-        val context = requireActivity()
-        val repo = ContactGroupRepositoryImpl.getInstance(
-            dao = AppDatabase.getInstance(context).contactGroupDao()
-        )
-        val factory = RandomContactsApiGatewayFactory()
-        val appPreferences = AppPreferences.getInstance(context)
-        contactsApi = RandomContactApiGatewayImpl.getInstance(context, repo, factory, appPreferences)
-
-        // Initialize the random contact api, we will get a callback to onContactsRead() once contacts api is initialized
-        contactsApi.initializeAsync(ContactInfoFilterOptions.of(true), this)
-    }
-
-    override fun onContactsRead() {
-        // The callback can arrive after this fragment was replaced by another tab
-        if (isAdded && null != view) {
-            showRandomContact()
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        showRandomContact()
     }
 
     private fun setupViews() {
@@ -86,22 +62,18 @@ class RandomContactFragment : Fragment(), ContactsDataConsumer {
             showRandomContact()
         }
         binding.btnAddressBook.setOnClickListener {
-            Toast.makeText(requireContext(), "Opening contact in Contacts app", Toast.LENGTH_SHORT).show()
-            showContactInAddressBook(requireActivity(), currentContact?.id)
+            val contactId = currentContact?.id?.toLongOrNull() ?: return@setOnClickListener
+            requireContext().showShortToast(R.string.str_opening_contact)
+            requireActivity().let { it.showIfFailed(it.showContact(contactId)) }
         }
     }
 
     private fun setupRecyclerView() {
-        var whatsAppInstalled = false
-        if (null != requireActivity().packageManager) {
-            whatsAppInstalled = CommonUtils.checkIfPackageIsInstalled(requireContext(), PACKAGE_NAME_WHATSAPP)
-        }
-
         recyclerAdapter = ContactDetailsRecyclerAdapter(
             items = emptyList(),
             context = requireContext(),
             layoutResourceId = R.layout.contact_info_item,
-            enableWhatsAppIntegration = whatsAppInstalled
+            enableWhatsAppIntegration = requireContext().isPackageInstalled(PACKAGE_NAME_WHATSAPP)
         )
 
         // We don't need the EmptyRecyclerView because we filter out any contacts that don't have any contact method
@@ -113,35 +85,41 @@ class RandomContactFragment : Fragment(), ContactsDataConsumer {
     }
 
     private fun showRandomContact() {
-        // Invoke the randomContact method in a background thread as we need to access the database
-        doAsync {
-            val randomContact: ContactInfo? = contactsApi.randomContact
+        // Ignore taps while a contact is loading, so that no contact is skipped unseen
+        if (true == loadingJob?.isActive) return
 
-            // Run the validation on the UI Thread
-            uiThread {
-                // The user may have switched to another tab while the contact was loading
-                if (!isAdded || null == view) return@uiThread
-
-                if (null == randomContact) {
-                    val message = if (contactsApi.allContacts.isEmpty()) {
-                        R.string.str_empty_contact_list
-                    } else {
-                        R.string.str_group_contacts_not_found
-                    }
-                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
-                } else {
-                    displayContact(contactInfo = randomContact)
-                }
+        val provider = RandomContactProvider.getInstance(requireContext())
+        // Cancelled with the view, so a result never arrives after the user switched tabs
+        loadingJob = viewLifecycleOwner.lifecycleScope.launch {
+            val result = try {
+                provider.nextContact()
+            } catch (_: SecurityException) {
+                // The permission was revoked and Android restored this screen; MainActivity
+                // replaces it with the one that asks for the permission
+                return@launch
+            }
+            when (result) {
+                is RandomContactResult.Found -> displayContact(result.contact)
+                RandomContactResult.NoContacts -> showMessage(R.string.str_empty_contact_list)
+                RandomContactResult.GroupMembersNotFound ->
+                    showMessage(R.string.str_group_contacts_not_found)
             }
         }
     }
 
+    private fun showMessage(messageRes: Int) {
+        Toast.makeText(requireContext(), messageRes, Toast.LENGTH_LONG).show()
+    }
+
     private fun displayContact(contactInfo: ContactInfo) {
         binding.contactName.text = contactInfo.name
-        binding.contactImage.setImageBitmap(contactInfo.picture)
+        binding.contactImage.setImageURI(contactInfo.photoUri)
+        // No photo, or one that could not be read
+        if (null == binding.contactImage.drawable) {
+            binding.contactImage.setImageResource(R.drawable.profile_icon_3)
+        }
 
-        val phoneNumbersList = contactInfo.phoneNumbersList
-        recyclerAdapter.setList(phoneNumbersList)
+        recyclerAdapter.setList(contactInfo.phoneNumbers.orEmpty())
 
         currentContact = contactInfo
     }

@@ -2,6 +2,7 @@ package com.ae.apps.randomcontact.room.repositories
 
 import com.ae.apps.randomcontact.room.dao.ContactGroupDao
 import com.ae.apps.randomcontact.room.entities.ContactGroup
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -27,7 +28,7 @@ class ContactGroupRepositoryImplTest {
     }
 
     @Test
-    fun findContactGroupById_returnsTheGroup() {
+    fun findContactGroupById_returnsTheGroup() = runTest {
         val group = ContactGroup(id = 3, name = "Family", selectedContacts = "1,2")
         `when`(dao.getContactGroupById(3)).thenReturn(group)
 
@@ -35,14 +36,14 @@ class ContactGroupRepositoryImplTest {
     }
 
     @Test
-    fun findContactGroupById_returnsNullForADeletedGroup() {
+    fun findContactGroupById_returnsNullForADeletedGroup() = runTest {
         `when`(dao.getContactGroupById(3)).thenReturn(null)
 
         assertNull(repository.findContactGroupById("3"))
     }
 
     @Test
-    fun findContactGroupById_returnsNullForAnIdThatIsNotANumber() {
+    fun findContactGroupById_returnsNullForAnIdThatIsNotANumber() = runTest {
         // The selected group id is stored as a String preference
         assertNull(repository.findContactGroupById("not-a-number"))
         assertNull(repository.findContactGroupById(""))
