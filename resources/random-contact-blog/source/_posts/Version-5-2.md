@@ -15,4 +15,9 @@ Android 11 started hiding installed apps from each other, so Random Contact coul
 - Switching tabs while a random contact was still loading ([#52](https://github.com/midhunhk/random-contact/issues/52))
 - Rotating the phone with the Add Group or Edit Group dialog open ([#53](https://github.com/midhunhk/random-contact/issues/53))
 
-The build tools and dependencies have been updated too.
+### Also in this release
+- Targets Android 17 (API 37)
+- Needs Android 6.0 or later. Version 5.1.3 was the last to support Android 5
+- Updates the build tools and dependencies
+
+For the code behind these fixes, read [Inside version 5.2](/random-contact/2026/12/27/Inside-Version-5-2/).
