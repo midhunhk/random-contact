@@ -4,9 +4,11 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import com.ae.apps.lib.permissions.AbstractPermissionsAwareActivity
-import com.ae.apps.lib.permissions.PermissionsAwareComponent
+import androidx.lifecycle.lifecycleScope
+import com.ae.apps.lib.permissions.PermissionResult
+import com.ae.apps.lib.permissions.permissionRequester
 import com.ae.apps.randomcontact.databinding.ActivityMainBinding
 import com.ae.apps.randomcontact.fragments.AboutFragment
 import com.ae.apps.randomcontact.fragments.ManageGroupsFragment
@@ -17,15 +19,18 @@ import com.ae.apps.randomcontact.utils.hide
 import com.ae.apps.randomcontact.utils.show
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import kotlinx.coroutines.launch
 
 /**
  * Entry point to the application
  */
-class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareComponent,
-    AppRequestPermission {
+class MainActivity : AppCompatActivity(), AppRequestPermission {
 
-    companion object {
-        private val PERMISSIONS: Array<String> = arrayOf(Manifest.permission.READ_CONTACTS)
+    private val contactsPermission = permissionRequester(Manifest.permission.READ_CONTACTS) { result ->
+        when (result) {
+            PermissionResult.Granted -> onPermissionsGranted()
+            is PermissionResult.Denied -> showPermissionsRequiredView()
+        }
     }
 
     private lateinit var bottomNavigationView: BottomNavigationView
@@ -41,7 +46,7 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
         bottomNavigationView.hide()
 
         // Check for permissions first and display the appropriate screen
-        checkPermissions()
+        if (contactsPermission.isGranted()) onPermissionsGranted() else showPermissionsRequiredView()
     }
 
     private fun setupBottomNavigation() {
@@ -56,9 +61,9 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
         }
     }
 
-    override fun requiredPermissions() = PERMISSIONS
+    override fun invokeRequestPermissions() = contactsPermission.request()
 
-    override fun onPermissionsGranted() {
+    private fun onPermissionsGranted() {
         // Show bottom navigation bar and load the Random contact fragment.
         // Selecting the item invokes the item selected listener, which shows the fragment;
         // showing it again here would create a second fragment and read the contacts twice.
@@ -71,18 +76,18 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
             bottomNavigationView.selectedItemId = R.id.action_random_contact
         }
 
-        showMessageAsBottomSheet()
+        lifecycleScope.launch { showMessageAsBottomSheet() }
     }
 
     @SuppressLint("InflateParams")
-    private fun showMessageAsBottomSheet() {
+    private suspend fun showMessageAsBottomSheet() {
         val appPreferences = AppPreferences.getInstance(this)
-        if (!appPreferences.getBooleanPref(AppPreferences.PREF_KEY_VERSION_4_REDESIGN_MSG_SHOWN, false)) {
+        if (!appPreferences.isRedesignMessageShown()) {
             val bottomSheetLayout = layoutInflater.inflate(R.layout.bottom_sheet_dialog, null)
             val messageCloseButton = bottomSheetLayout.findViewById<View>(R.id.btnMessageClose)
             messageCloseButton.setOnClickListener {
                 bottomSheetDialog.dismiss()
-                appPreferences.setBooleanPref(AppPreferences.PREF_KEY_VERSION_4_REDESIGN_MSG_SHOWN, true)
+                lifecycleScope.launch { appPreferences.setRedesignMessageShown() }
             }
             bottomSheetDialog = BottomSheetDialog(this)
             bottomSheetDialog.setContentView(bottomSheetLayout)
@@ -90,7 +95,7 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
         }
     }
 
-    override fun showPermissionsRequiredView() {
+    private fun showPermissionsRequiredView() {
         showFragment(NoAccessFragment.newInstance())
     }
 

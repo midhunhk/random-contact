@@ -6,6 +6,9 @@
         <item name="android:windowExitAnimation">@android:anim/fade_out</item>
     </style>
 
+    <!-- The contact picker screen comes from lib-aeapps; this gives it the look of this app -->
+    <style name="Theme.AeApps.ContactPicker" parent="Theme.RandomContact" />
+
     <!-- Widget Styles -->
     <style name="DialogTheme" parent="Theme.RandomContact">
         <item name="android:windowNoTitle">true</item>

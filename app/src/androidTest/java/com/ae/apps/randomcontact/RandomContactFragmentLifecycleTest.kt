@@ -35,27 +35,12 @@ class RandomContactFragmentLifecycleTest {
     fun setUp() {
         scenario = TestSetup.launchMainActivity()
         // Make sure the initial load has finished so that only the calls below are in flight
-        TestSetup.readyContactsGateway()
         waitForBackgroundWork()
     }
 
     @After
     fun tearDown() {
         scenario.close()
-    }
-
-    @Test
-    fun contactsReadCallback_afterSwitchingTab_isIgnored() {
-        scenario.onActivity { activity ->
-            val fragment = randomContactFragment(activity)
-            switchToAboutTab(activity)
-
-            // The gateway calls back into a fragment that is no longer shown
-            fragment.onContactsRead()
-        }
-
-        waitForBackgroundWork()
-        assertEquals(Lifecycle.State.RESUMED, scenario.state)
     }
 
     @Test

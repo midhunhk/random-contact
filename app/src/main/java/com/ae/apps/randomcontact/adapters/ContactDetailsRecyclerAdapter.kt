@@ -7,16 +7,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.ae.apps.lib.common.models.PhoneNumberInfo
-import com.ae.apps.lib.common.utils.MobileNetworkUtils
+import com.ae.apps.lib.common.models.PhoneNumber
+import com.ae.apps.lib.common.utils.dialNumber
+import com.ae.apps.lib.common.utils.textNumber
 import com.ae.apps.randomcontact.R
-import com.ae.apps.randomcontact.utils.sendWhatsAppMessage
+import com.ae.apps.randomcontact.utils.showIfFailed
+import com.ae.apps.randomcontact.utils.showWhatsAppChat
 
 /**
  *
  */
 class ContactDetailsRecyclerAdapter(
-    private var items: List<PhoneNumberInfo>,
+    private var items: List<PhoneNumber>,
     private var context: Context,
     private val layoutResourceId: Int,
     private val enableWhatsAppIntegration: Boolean = false
@@ -24,7 +26,7 @@ class ContactDetailsRecyclerAdapter(
     RecyclerView.Adapter<ContactDetailsRecyclerAdapter.ViewHolder>() {
 
     @SuppressLint("NotifyDataSetChanged")
-    fun setList(items: List<PhoneNumberInfo>) {
+    fun setList(items: List<PhoneNumber>) {
         this.items = items
         notifyDataSetChanged()
     }
@@ -37,11 +39,11 @@ class ContactDetailsRecyclerAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val phoneNumberInfo = items[position]
-        val contactNo = phoneNumberInfo.phoneNumber
+        val phoneNumber = items[position]
+        val contactNo = phoneNumber.number
 
         holder.contactNumber.text = contactNo
-        holder.contactPhoneType.text = phoneNumberInfo.phoneType
+        holder.contactPhoneType.text = phoneNumber.type
 
         if(enableWhatsAppIntegration){
             holder.btnWhatsAppMessage.visibility = View.VISIBLE
@@ -50,13 +52,13 @@ class ContactDetailsRecyclerAdapter(
         }
 
         holder.btnCall.setOnClickListener {
-            MobileNetworkUtils.dialContact(context, contactNo)
+            context.showIfFailed(context.dialNumber(contactNo))
         }
         holder.btnText.setOnClickListener {
-            MobileNetworkUtils.textContact(context, contactNo)
+            context.showIfFailed(context.textNumber(contactNo))
         }
         holder.btnWhatsAppMessage.setOnClickListener {
-            sendWhatsAppMessage(context, contactNo)
+            context.showWhatsAppChat(contactNo)
         }
     }
 

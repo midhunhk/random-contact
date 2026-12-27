@@ -1,38 +1,29 @@
 package com.ae.apps.randomcontact.fragments
 
-import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatDialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ae.apps.lib.api.contacts.ContactsApiGateway
-import com.ae.apps.lib.api.contacts.types.ContactInfoFilterOptions
-import com.ae.apps.lib.api.contacts.types.ContactsDataConsumer
+import com.ae.apps.lib.api.contacts.ContactsRepository
 import com.ae.apps.lib.common.models.ContactInfo
-import com.ae.apps.lib.multicontact.MultiContactPickerConstants
+import com.ae.apps.lib.multicontact.PickContacts
+import com.ae.apps.lib.multicontact.PickContactsRequest
 import com.ae.apps.randomcontact.R
-import com.ae.apps.randomcontact.activities.MultiContactPickerActivity
 import com.ae.apps.randomcontact.adapters.GroupMemberRecyclerAdapter
-import com.ae.apps.randomcontact.contacts.RandomContactApiGatewayImpl
-import com.ae.apps.randomcontact.contacts.RandomContactsApiGatewayFactory
 import com.ae.apps.randomcontact.databinding.FragmentAddContactGroupDialogBinding
 import com.ae.apps.randomcontact.listeners.ContactGroupInteractionListener
 import com.ae.apps.randomcontact.listeners.GroupMemberInteractionListener
-import com.ae.apps.randomcontact.preferences.AppPreferences
-import com.ae.apps.randomcontact.room.AppDatabase
 import com.ae.apps.randomcontact.room.entities.ContactGroup
-import com.ae.apps.randomcontact.room.repositories.ContactGroupRepositoryImpl
 import com.ae.apps.randomcontact.utils.CONTACT_ID_SEPARATOR
 import com.ae.apps.randomcontact.utils.showShortToast
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * AddContactGroupDialogFragment
@@ -43,17 +34,23 @@ import com.google.android.material.snackbar.Snackbar
  * dialog after a configuration change or process death.
  */
 class AddContactGroupDialogFragment :
-    AppCompatDialogFragment(), GroupMemberInteractionListener, ContactsDataConsumer {
+    AppCompatDialogFragment(), GroupMemberInteractionListener {
 
-    private lateinit var contactsApi: ContactsApiGateway
-    private lateinit var startForResult:ActivityResultLauncher<Intent>
+    private val contacts by lazy { ContactsRepository(requireContext()) }
+    private val pickContacts = registerForActivityResult(PickContacts()) { contactIds ->
+        // Empty when the user went back without confirming
+        if (contactIds.isNotEmpty()) {
+            selectedContactIdStr = contactIds.joinToString(CONTACT_ID_SEPARATOR)
+            showSelectedMembers()
+        }
+    }
     private lateinit var binding:FragmentAddContactGroupDialogBinding
     /** Comma separated ids of the members picked so far */
     @VisibleForTesting
     internal var selectedContactIdStr: String = ""
-    private var selectedContactInfoList: MutableList<ContactInfo> = mutableListOf()
+    private var selectedContactInfoList: List<ContactInfo> = emptyList()
     private var viewAdapter: GroupMemberRecyclerAdapter? = null
-    private var contactsApiInitialized = false
+    private var loadingJob: Job? = null
 
     companion object {
         private const val ARG_GROUP_ID = "contact_group_id"
@@ -100,20 +97,6 @@ class AddContactGroupDialogFragment :
         // group being edited, if any
         selectedContactIdStr = savedInstanceState?.getString(STATE_SELECTED_CONTACT_IDS)
             ?: contactGroupToUpdate?.selectedContacts.orEmpty()
-
-        startForResult =
-            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                if (it.resultCode == Activity.RESULT_OK) {
-                    if (it.data != null) {
-                        val selectedContactIds =
-                            it.data!!.getStringExtra(MultiContactPickerConstants.RESULT_CONTACT_IDS)!!
-                        selectedContactIdStr = selectedContactIds
-                        showSelectedMembers()
-                    }
-                }
-            }
-
-        setupContactsApi()
     }
 
     override fun onCreateView(
@@ -170,11 +153,7 @@ class AddContactGroupDialogFragment :
 
         setupRecyclerView()
 
-        // The members can only be shown once the contacts are read; if they are not ready yet,
-        // onContactsRead() shows them
-        if (contactsApiInitialized) {
-            showSelectedMembers()
-        }
+        showSelectedMembers()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -182,24 +161,31 @@ class AddContactGroupDialogFragment :
         outState.putString(STATE_SELECTED_CONTACT_IDS, selectedContactIdStr)
     }
 
+    /** Reads the picked members from the address book; Save waits until they are shown */
     private fun showSelectedMembers() {
-        selectedContactInfoList = populateContactInfo()
-        viewAdapter?.setList(selectedContactInfoList)
+        binding.btnSave.isEnabled = false
+        loadingJob?.cancel()
+        loadingJob = viewLifecycleOwner.lifecycleScope.launch {
+            val members = try {
+                findSelectedContacts()
+            } catch (_: SecurityException) {
+                // The permission was revoked and Android restored this screen; MainActivity
+                // replaces it with the one that asks for the permission
+                return@launch
+            }
+            selectedContactInfoList = members
+            viewAdapter?.setList(members)
+            binding.btnSave.isEnabled = true
+        }
     }
 
-    private fun populateContactInfo(): MutableList<ContactInfo> {
-        val selectedContactIds = selectedContactIdStr.split(CONTACT_ID_SEPARATOR)
-            .filter { it.isNotEmpty() }
-        val tempList: MutableList<ContactInfo> = mutableListOf()
-        selectedContactIds.forEach { contactId ->
-            val contactInfo = contactsApi.getContactInfo(contactId)
-            if (contactInfo != null){
-                tempList.add(contactInfo)
-            } else {
-                requireContext().showShortToast("Contact not found")
-            }
+    private suspend fun findSelectedContacts(): List<ContactInfo> {
+        val contactIds = selectedContactIdStr.split(CONTACT_ID_SEPARATOR).filter { it.isNotEmpty() }
+        val members = contactIds.mapNotNull { contacts.getContact(it) }
+        if (members.size < contactIds.size) {
+            requireContext().showShortToast(R.string.str_contact_not_found)
         }
-        return tempList
+        return members
     }
 
     private fun setupRecyclerView() {
@@ -211,79 +197,35 @@ class AddContactGroupDialogFragment :
     }
 
     private fun startMultiContactPicker() {
-        val multiContactPickerIntent = Intent(
-            requireContext(),
-            MultiContactPickerActivity::class.java
-        )
-        if (selectedContactIdStr.isNotEmpty()) {
-            multiContactPickerIntent.putExtra(
-                MultiContactPickerConstants.PRESELECTED_CONTACT_IDS,
-                selectedContactIdStr
-            )
-        }
-        startForResult.launch(multiContactPickerIntent)
+        val contactIds = selectedContactIdStr.split(CONTACT_ID_SEPARATOR).filter { it.isNotEmpty() }
+        pickContacts.launch(PickContactsRequest(preselectedContactIds = contactIds))
     }
 
     override fun getTheme(): Int = R.style.DialogTheme
 
-    private fun setupContactsApi() {
-        val context = requireContext()
-        val repo = ContactGroupRepositoryImpl.getInstance(
-            dao = AppDatabase.getInstance(context).contactGroupDao()
-        )
-        val factory = RandomContactsApiGatewayFactory()
-        val appPreferences = AppPreferences.getInstance(context)
-
-        contactsApi = RandomContactApiGatewayImpl.getInstance(context, repo, factory, appPreferences)
-        // This will call onContactsRead() once contacts data is ready
-        contactsApi.initializeAsync(ContactInfoFilterOptions.of(true), this)
-    }
-
-    override fun onContactsRead() {
-        contactsApiInitialized = true
-        // Delivered after onViewCreated() when the contacts had not been read yet
-        if (null != view) {
-            showSelectedMembers()
-        }
-    }
-
     private fun validateContactGroup(): ContactGroup {
-        if (TextUtils.isEmpty(binding.txtGroupName.text.toString())) {
-            throw ContactGroupValidationException("Please enter group name")
+        val groupName = binding.txtGroupName.text.toString()
+        if (groupName.isEmpty()) {
+            throw ContactGroupValidationException(getString(R.string.str_group_enter_name))
         }
 
-        val builder = convertToSelectedContactString()
-
-        if (builder.isEmpty()) {
-            throw ContactGroupValidationException("Please select contacts for this group")
+        if (selectedContactInfoList.isEmpty()) {
+            throw ContactGroupValidationException(getString(R.string.str_group_select_contacts))
         }
 
         return ContactGroup(
-            name = binding.txtGroupName.text.toString(),
-            selectedContacts = builder.toString()
+            name = groupName,
+            selectedContacts = selectedContactInfoList.joinIds()
         )
     }
 
-    private fun convertToSelectedContactString(): StringBuilder {
-        val builder = StringBuilder()
-        for (contactInfo in selectedContactInfoList) {
-            builder.append(contactInfo.id)
-                .append(CONTACT_ID_SEPARATOR)
-        }
-        if(builder.isNotEmpty()) {
-            builder.deleteCharAt(builder.lastIndexOf(CONTACT_ID_SEPARATOR))
-        }
-        return builder
-    }
-
     override fun onGroupMemberRemoved(contactId: String) {
-        val index = selectedContactInfoList.indexOfFirst { it.id.equals(contactId) }
-        selectedContactInfoList.removeAt(index)
-
-        selectedContactIdStr = convertToSelectedContactString().toString()
-
+        selectedContactInfoList = selectedContactInfoList.filterNot { it.id == contactId }
+        selectedContactIdStr = selectedContactInfoList.joinIds()
         viewAdapter?.setList(selectedContactInfoList)
     }
+
+    private fun List<ContactInfo>.joinIds() = joinToString(CONTACT_ID_SEPARATOR) { it.id }
 
     /**
      * Internal Exception that is thrown when validating a ContactGroup

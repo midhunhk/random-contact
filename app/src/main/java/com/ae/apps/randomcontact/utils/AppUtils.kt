@@ -1,66 +1,39 @@
 package com.ae.apps.randomcontact.utils
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
-import android.database.Cursor
-import android.net.Uri
-import android.provider.ContactsContract
 import android.widget.Toast
-import com.ae.apps.lib.common.utils.ContactUtils.cleanupPhoneNumber
+import com.ae.apps.lib.common.utils.ContactActionResult
+import com.ae.apps.lib.common.utils.OpenWebPageResult
+import com.ae.apps.lib.common.utils.openWebPage
+import com.ae.apps.lib.common.utils.openWhatsAppChat
+import com.ae.apps.randomcontact.R
 
-var DEFAULT_CONTACT_GROUP = "0"
-var CONTACT_ID_SEPARATOR = ","
-var PACKAGE_NAME_WHATSAPP = "com.whatsapp"
-
-private const val DEFAULT_DATE_FORMAT = "MMM dd, yyyy hh:mm a"
-private const val CONTENT_CONTACTS_DATA = "content://com.android.contacts/data/"
+const val DEFAULT_CONTACT_GROUP = "0"
+const val CONTACT_ID_SEPARATOR = ","
+const val PACKAGE_NAME_WHATSAPP = "com.whatsapp"
 
 /**
- * Send a WhatsAppMessage to a contact number
- * _experimental feature_
- *
- * @param context context
+ * Opens the WhatsApp chat with this number, or tells the user why it can't be opened. WhatsApp
+ * only finds numbers that were saved with their country code.
  */
-fun sendWhatsAppMessage(context: Context, contactNo: String) {
-    sendWhatsAppMethod3(context, contactNo)
+fun Context.showWhatsAppChat(contactNo: String) {
+    when (val result = openWhatsAppChat(contactNo)) {
+        ContactActionResult.INVALID ->
+            Toast.makeText(this, R.string.str_whatsapp_contact_not_found, Toast.LENGTH_LONG).show()
+        else -> showIfFailed(result)
+    }
 }
 
-/**
- * This method opens the conversation screen for the contact
- * The number should have the Country code prefixed when it was saved,
- * else whatsapp will not open
- *
- * @param context context
- * @param contactNo contactNo
- */
-private fun sendWhatsAppMethod3(context: Context, contactNo: String) {
-    val id = cleanupPhoneNumber(contactNo) + "@s.whatsapp.net"
-    var cursor: Cursor? = null
-    try {
-        cursor = context.contentResolver.query(
-            ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Contacts.Data._ID),
-            ContactsContract.Data.DATA1 + "=?", arrayOf(id), null
-        )
-        if (null != cursor && !cursor.moveToFirst()) {
-            Toast.makeText(
-                context,
-                "WhatsApp contact with this number not found. Make sure it has country code.",
-                Toast.LENGTH_LONG
-            ).show()
-            return
-        }
-        val sendIntent =
-            Intent(Intent.ACTION_VIEW, Uri.parse(CONTENT_CONTACTS_DATA + (cursor?.getString(0))))
-        val packageManager = context.packageManager
-        if (null == sendIntent.resolveActivity(packageManager)) {
-            Toast.makeText(context, "No Activity to handle this Intent", Toast.LENGTH_SHORT).show()
-        } else {
-            context.startActivity(sendIntent)
-        }
-    } catch (ex: ActivityNotFoundException) {
-        Toast.makeText(context, ex.message, Toast.LENGTH_SHORT).show()
-    } finally {
-        cursor?.close()
+/** Tells the user when no app could be opened for a contact action. */
+fun Context.showIfFailed(result: ContactActionResult) {
+    if (ContactActionResult.STARTED != result) {
+        showShortToast(R.string.str_no_app_for_action)
+    }
+}
+
+/** Opens a web page, or tells the user when there is no browser. */
+fun Context.showWebPage(url: String) {
+    if (OpenWebPageResult.OPENED != openWebPage(url)) {
+        showShortToast(R.string.str_no_app_for_action)
     }
 }

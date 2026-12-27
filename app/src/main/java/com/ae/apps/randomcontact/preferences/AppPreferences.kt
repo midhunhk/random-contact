@@ -1,50 +1,62 @@
 package com.ae.apps.randomcontact.preferences
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
-import androidx.preference.PreferenceManager
+import com.ae.apps.lib.preferences.LegacyPreferences
+import com.ae.apps.lib.preferences.PreferenceKey
+import com.ae.apps.lib.preferences.PreferenceStore
 import com.ae.apps.randomcontact.utils.DEFAULT_CONTACT_GROUP
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
-class AppPreferences {
+/**
+ * The user's choices, kept in a [PreferenceStore].
+ *
+ * Writes finish even if the screen that started them is closed meanwhile.
+ */
+class AppPreferences(private val store: PreferenceStore) {
 
-    companion object{
-        private const val PREF_KEY_SELECTED_CONTACT_GROUP = "pref_key_selected_contact_group"
+    companion object {
+        private const val STORE_NAME = "settings"
 
-        const val PREF_KEY_VERSION_4_REDESIGN_MSG_SHOWN = "pref_key_version_4_redesign_msg_shown"
+        // The names used by versions up to 5.2; changing them loses the saved values
+        private val SELECTED_CONTACT_GROUP =
+            PreferenceKey.stringKey("pref_key_selected_contact_group", DEFAULT_CONTACT_GROUP)
+        private val REDESIGN_MESSAGE_SHOWN =
+            PreferenceKey.booleanKey("pref_key_version_4_redesign_msg_shown")
 
-        @Volatile private var instance:AppPreferences? = null
-        @Volatile private lateinit var preferences:SharedPreferences
+        @Volatile
+        private var instance: AppPreferences? = null
 
-        fun getInstance(context: Context):AppPreferences =
-            instance?: synchronized(this){
-                preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                instance ?: AppPreferences().also { instance = it }
+        fun getInstance(context: Context): AppPreferences =
+            instance ?: synchronized(this) {
+                instance ?: AppPreferences(createStore(context, STORE_NAME)).also { instance = it }
             }
+
+        /** Opens a store that takes over the values versions up to 5.2 kept in SharedPreferences. */
+        internal fun createStore(context: Context, name: String): PreferenceStore = PreferenceStore(
+            context,
+            name,
+            importFrom = listOf(
+                LegacyPreferences.defaultPreferences(SELECTED_CONTACT_GROUP, REDESIGN_MESSAGE_SHOWN)
+            )
+        )
     }
 
-    /**
-     * Returns the selected contact group
-     *
-     * @return selected contact group id
-     */
-    fun selectedContactGroup() = preferences.getString(
-        PREF_KEY_SELECTED_CONTACT_GROUP,
-        DEFAULT_CONTACT_GROUP)!!
+    /** The id of the selected contact group, or [DEFAULT_CONTACT_GROUP] for all contacts. */
+    suspend fun selectedContactGroup(): String = store.get(SELECTED_CONTACT_GROUP)
 
-    /**
-     * Sets the selected contact group
-     *
-     * @param groupId groupId
-     */
-    fun setSelectedContactGroup(groupId: String) = preferences.edit {
-        putString(PREF_KEY_SELECTED_CONTACT_GROUP, groupId)
+    /** Emits the id of the selected contact group now and whenever it changes. */
+    fun observeSelectedContactGroup(): Flow<String> = store.observe(SELECTED_CONTACT_GROUP)
+
+    suspend fun setSelectedContactGroup(groupId: String) = withContext(NonCancellable) {
+        store.set(SELECTED_CONTACT_GROUP, groupId)
     }
 
-    fun setBooleanPref(key:String, value:Boolean) = preferences.edit{
-        putBoolean(key, value)
+    /** Whether the user has closed the message about what is new. */
+    suspend fun isRedesignMessageShown(): Boolean = store.get(REDESIGN_MESSAGE_SHOWN)
+
+    suspend fun setRedesignMessageShown() = withContext(NonCancellable) {
+        store.set(REDESIGN_MESSAGE_SHOWN, true)
     }
-
-    fun getBooleanPref(key:String, defaultValue:Boolean) = preferences.getBoolean(key, defaultValue)
-
 }

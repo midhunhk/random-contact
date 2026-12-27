@@ -6,7 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ae.apps.randomcontact.R
@@ -21,6 +24,7 @@ import com.ae.apps.randomcontact.room.viewmodels.ContactGroupViewModel
 import com.ae.apps.randomcontact.room.viewmodels.ContactGroupViewModelFactory
 import com.ae.apps.randomcontact.utils.DEFAULT_CONTACT_GROUP
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 /**
  * Manage Groups Fragment
@@ -55,9 +59,15 @@ class ManageGroupsFragment : Fragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        initViews(appPreferences.selectedContactGroup())
+        initViews()
 
         loadDataIntoView()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appPreferences.observeSelectedContactGroup().collect(::showSelectedContactGroup)
+            }
+        }
     }
 
     private fun loadDataIntoView() {
@@ -69,9 +79,6 @@ class ManageGroupsFragment : Fragment(),
             .observe(viewLifecycleOwner) { contactGroups ->
                 run {
                     viewAdapter?.setList(contactGroups)
-                    val selectedContactGroup = appPreferences.selectedContactGroup()
-                    viewAdapter?.setSelectedGroupId(selectedContactGroup)
-                    checkIfDefaultContactGroupSelected(selectedContactGroup)
 
                     // Set the empty view only after loading the contactGroups data for the first time
                     binding.list.setEmptyView(binding.emptyView)
@@ -79,8 +86,7 @@ class ManageGroupsFragment : Fragment(),
             }
     }
 
-    @SuppressLint("NotifyDataSetChanged")
-    private fun initViews(selectedContactGroup: String) {
+    private fun initViews() {
         viewAdapter = ContactGroupRecyclerAdapter(listener = this)
 
         val recyclerView = binding.list
@@ -89,12 +95,8 @@ class ManageGroupsFragment : Fragment(),
         recyclerView.itemAnimator = DefaultItemAnimator()
 
         binding.radioAllContacts.setOnClickListener {
-            viewAdapter?.setSelectedGroupId(DEFAULT_CONTACT_GROUP)
-            viewAdapter?.notifyDataSetChanged()
-            appPreferences.setSelectedContactGroup(DEFAULT_CONTACT_GROUP)
+            saveSelectedContactGroup(DEFAULT_CONTACT_GROUP)
         }
-
-        checkIfDefaultContactGroupSelected(selectedContactGroup)
 
         binding.btnAddGroup.setOnClickListener {
             launchContactGroupDialog()
@@ -105,10 +107,19 @@ class ManageGroupsFragment : Fragment(),
         }
     }
 
-    private fun checkIfDefaultContactGroupSelected(selectedContactGroup: String) {
-        if (DEFAULT_CONTACT_GROUP == selectedContactGroup) {
-            binding.radioAllContacts.isSelected = true
-            binding.radioAllContacts.isChecked = true
+    /** Called with the saved choice when the screen is shown, and after each change to it */
+    @SuppressLint("NotifyDataSetChanged")
+    private fun showSelectedContactGroup(groupId: String) {
+        val allContactsSelected = DEFAULT_CONTACT_GROUP == groupId
+        binding.radioAllContacts.isSelected = allContactsSelected
+        binding.radioAllContacts.isChecked = allContactsSelected
+        viewAdapter?.setSelectedGroupId(groupId)
+        viewAdapter?.notifyDataSetChanged()
+    }
+
+    private fun saveSelectedContactGroup(groupId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            appPreferences.setSelectedContactGroup(groupId)
         }
     }
 
@@ -121,9 +132,7 @@ class ManageGroupsFragment : Fragment(),
     }
 
     override fun selectContactGroup(contactGroup: ContactGroup) {
-        binding.radioAllContacts.isSelected = false
-        binding.radioAllContacts.isChecked = false
-        appPreferences.setSelectedContactGroup(contactGroup.id.toString())
+        saveSelectedContactGroup(contactGroup.id.toString())
     }
 
     override fun editContactGroup(contactGroup: ContactGroup) {
@@ -155,9 +164,10 @@ class ManageGroupsFragment : Fragment(),
         viewModel.deleteContactGroup(item)
 
         // Make the All Contacts radio checked if the deleted item was previously selected
-        if (appPreferences.selectedContactGroup() == (item.id.toString())) {
-            checkIfDefaultContactGroupSelected(DEFAULT_CONTACT_GROUP)
-            appPreferences.setSelectedContactGroup(DEFAULT_CONTACT_GROUP)
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (appPreferences.selectedContactGroup() == item.id.toString()) {
+                appPreferences.setSelectedContactGroup(DEFAULT_CONTACT_GROUP)
+            }
         }
     }
 

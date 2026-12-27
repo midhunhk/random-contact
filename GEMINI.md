@@ -24,7 +24,7 @@ You should be proactive in suggesting improvements and identifying potential iss
 This project is an Android app that shows the details of a random contact from your contacts list.
 Key components include:
 -  `AppDatabase`: Uses the Room database to store and retrieve contact group data.
--  `RandomContactApiGatewayImpl`: A custom implementation of the `RandomContactApiGateway` interface that provides features for random contact.
+-  `RandomContactProvider`: Picks random contacts from all contacts or the selected contact group, on top of the `ContactsRepository` from lib-aeapps.
 -  `AppPreferences`: Manages the local user preferences.
 -  `RandomContactFragment`: The main fragment that displays a random contact.
 -  `ManageGroupsFragment`: A fragment that allows the user to manage contact groups.
