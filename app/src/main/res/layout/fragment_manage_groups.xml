@@ -123,6 +123,44 @@
 
             </LinearLayout>
         </FrameLayout>
+
+        <!-- Shown when the address book has labels -->
+        <LinearLayout
+            android:id="@+id/labelsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="@dimen/unit_xl"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="@dimen/unit_l"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/TextAppearance.MaterialComponents.Subtitle1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/str_labels_title"
+                android:textAllCaps="true"
+                android:textColor="?attr/colorSecondary"
+                tools:targetApi="p" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/str_labels_desc" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/labelList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="LinearLayoutManager"
+                tools:itemCount="3"
+                tools:listitem="@layout/contact_label_item" />
+        </LinearLayout>
     </LinearLayout>
 
 </ScrollView>

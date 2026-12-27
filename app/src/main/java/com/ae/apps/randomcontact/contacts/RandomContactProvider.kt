@@ -10,6 +10,7 @@ import com.ae.apps.randomcontact.room.repositories.ContactGroupRepository
 import com.ae.apps.randomcontact.room.repositories.ContactGroupRepositoryImpl
 import com.ae.apps.randomcontact.utils.CONTACT_ID_SEPARATOR
 import com.ae.apps.randomcontact.utils.DEFAULT_CONTACT_GROUP
+import com.ae.apps.randomcontact.utils.labelIdOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.random.Random
@@ -23,13 +24,17 @@ sealed interface RandomContactResult {
 
     /** None of the members of the selected group are in the address book anymore. */
     data object GroupMembersNotFound : RandomContactResult
+
+    /** Nobody with the selected label has a phone number. */
+    data object NobodyInLabel : RandomContactResult
 }
 
 /**
- * Picks random contacts, from the contact group the user selected or else from all contacts.
+ * Picks random contacts, from the contact group or label the user selected or else from all
+ * contacts.
  *
- * All contacts are gone through in a shuffled order, so nobody comes up twice before everybody has
- * come up once. That order is kept in memory, so the app shares one instance ([getInstance]).
+ * All contacts, and those with a label, are gone through in a shuffled order, so nobody comes up
+ * twice before everybody has come up once. That order is kept in memory, so the app shares one instance ([getInstance]).
  */
 class RandomContactProvider(
     private val contacts: ContactsRepository,
@@ -39,8 +44,9 @@ class RandomContactProvider(
 ) {
     private val mutex = Mutex()
 
-    /** Ids of the contacts still to come up when picking from all contacts */
+    /** Ids of the contacts still to come up, from all contacts or the label [upcomingLabelId] */
     private val upcomingIds = ArrayDeque<String>()
+    private var upcomingLabelId: String? = null
     private var lastId: String? = null
 
     companion object {
@@ -65,31 +71,61 @@ class RandomContactProvider(
      * @throws SecurityException without the permission to read contacts
      */
     suspend fun nextContact(): RandomContactResult = mutex.withLock {
-        val contactGroup = selectedContactGroup()
-        if (null == contactGroup) nextOfAllContacts() else randomMemberOf(contactGroup)
+        val labelId = labelIdOf(appPreferences.selectedContactGroup())
+        if (null != labelId) {
+            nextInLabel(labelId)
+        } else {
+            val contactGroup = selectedContactGroup()
+            if (null == contactGroup) nextOfAllContacts() else randomMemberOf(contactGroup)
+        }
     }
 
-    private suspend fun nextOfAllContacts(): RandomContactResult {
+    private suspend fun nextInLabel(labelId: String): RandomContactResult {
+        nextShuffled(labelId)?.let { return RandomContactResult.Found(it) }
+
+        if (contacts.getLabels().any { it.id == labelId }) {
+            return RandomContactResult.NobodyInLabel
+        }
+        // The label was deleted: go back to all contacts, as for a deleted contact group
+        appPreferences.setSelectedContactGroup(DEFAULT_CONTACT_GROUP)
+        return nextOfAllContacts()
+    }
+
+    private suspend fun nextOfAllContacts(): RandomContactResult =
+        nextShuffled(labelId = null)?.let { RandomContactResult.Found(it) } ?: RandomContactResult.NoContacts
+
+    /** The next contact with this label, or of all contacts when [labelId] is null. */
+    private suspend fun nextShuffled(labelId: String?): ContactInfo? {
+        if (upcomingLabelId != labelId) {
+            upcomingIds.clear()
+            upcomingLabelId = labelId
+        }
         val contact = nextUpcoming() ?: run {
             // Everybody has come up (or this is the first time): start over in a new order
-            upcomingIds.addAll(contacts.getContacts(withPhoneNumbersOnly = true).map { it.id }.shuffled(random))
+            val candidates = if (null == labelId) {
+                contacts.getContacts(withPhoneNumbersOnly = true)
+            } else {
+                contacts.getContactsInLabel(labelId, withPhoneNumbersOnly = true)
+            }
+            upcomingIds.addAll(candidates.map { it.id }.shuffled(random))
             if (upcomingIds.size > 1 && upcomingIds.first() == lastId) {
                 upcomingIds.addLast(upcomingIds.removeFirst())
             }
             nextUpcoming()
         }
-        return if (null == contact) {
-            RandomContactResult.NoContacts
-        } else {
-            lastId = contact.id
-            RandomContactResult.Found(contact)
-        }
+        contact?.let { lastId = it.id }
+        return contact
     }
 
-    /** The next contact that still exists; contacts may be deleted after their ids were read. */
+    /**
+     * The next contact that still exists and has the label; contacts may be deleted, or lose the
+     * label, after their ids were read.
+     */
     private suspend fun nextUpcoming(): ContactInfo? {
+        val labelId = upcomingLabelId
         while (upcomingIds.isNotEmpty()) {
-            findContact(upcomingIds.removeFirst())?.let { return it }
+            val contact = findContact(upcomingIds.removeFirst()) ?: continue
+            if (null == labelId || labelId in contact.labelIds.orEmpty()) return contact
         }
         return null
     }
