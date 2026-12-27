@@ -1,0 +1,20 @@
+<% if (page.current === 1) { %>
+<section class="hero">
+  <%- triangles(config.title, 36, 14) %>
+  <div class="container">
+    <div class="hero-text">
+      <h1>Who will you call today?</h1>
+      <p>Random Contact picks someone from your contacts list, so you can catch up with people you haven't spoken to in a while.</p>
+      <p class="actions">
+        <a class="button" href="<%= theme.play_store %>">Get it on Google Play</a>
+        <a class="button button-quiet" href="<%= theme.github %>">View the source</a>
+      </p>
+    </div>
+    <img class="hero-phone" src="<%= url_for('/images/v4_banner.png') %>" width="1800" height="700" alt="Random Contact showing a contact with call, message and WhatsApp buttons">
+  </div>
+</section>
+<% } %>
+<section class="container section">
+  <h2 class="section-title">What's new</h2>
+  <%- partial('_partial/post-list', { posts: page.posts }) %>
+</section>

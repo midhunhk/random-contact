@@ -1,0 +1,4 @@
+<section class="container section">
+  <h1><%= is_tag() ? 'Posts tagged ' + page.tag : 'All posts' + (page.year ? ' from ' + page.year : '') %></h1>
+  <%- partial('_partial/post-list', { posts: page.posts }) %>
+</section>

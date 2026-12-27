@@ -1,0 +1,162 @@
+/* Random Contact blog. Colours come from the app's colors.xml. No framework, no scripts. */
+
+:root {
+  --pink: #ff3366;
+  --pink-light: #ff6c95;
+  --blue: #3d639c;
+  --blue-light: #5792cd;
+  --blue-deep: #2f477c;
+
+  --bg: #f9f9f9;
+  --surface: #ffffff;
+  --border: #dfe3ea;
+  --text: #222222;
+  --muted: #5c6470;
+  --link: #3d639c;
+  --codename: #c81e4f;
+  --code-bg: #eceff4;
+  --button-bg: #3d639c;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171d;
+    --surface: #1d222b;
+    --border: #323a48;
+    --text: #e9ecf1;
+    --muted: #a5aebc;
+    --link: #8fbdec;
+    --codename: #ff8bab;
+    --code-bg: #262d39;
+    --button-bg: #4573ae;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.65 var(--font);
+}
+
+main { flex: 1; }
+img { max-width: 100%; height: auto; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.02em; margin: 0; }
+
+.container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.section { padding-block: 48px 64px; }
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 16px; top: 8px; z-index: 1; background: var(--surface); padding: 8px 12px; }
+
+/* Header and footer */
+
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.site-header .container,
+.site-footer .container {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
+  padding-block: 12px;
+}
+.site-header nav, .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-header nav a, .site-footer nav a { padding-block: 6px; color: var(--text); text-decoration: none; }
+.site-header nav a:hover, .site-footer nav a:hover { text-decoration: underline; }
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text); font-weight: 700; text-decoration: none;
+}
+.site-footer { border-top: 1px solid var(--border); font-size: 0.9375rem; }
+.site-footer p { margin: 0; color: var(--muted); }
+
+/* Triangles, as in the app's header */
+
+.triangles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tri-pink { fill: var(--pink); }
+.tri-pink-light { fill: var(--pink-light); }
+.tri-blue { fill: var(--blue); }
+.tri-blue-light { fill: var(--blue-light); }
+
+/* Home page */
+
+.hero { position: relative; overflow: hidden; background: var(--blue-deep); color: #fff; }
+.hero .triangles {
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000);
+  mask-image: linear-gradient(90deg, transparent 45%, #000);
+}
+.hero .container {
+  position: relative; display: grid; grid-template-columns: 1fr 300px; align-items: center; gap: 48px;
+  padding-block: 48px;
+}
+.hero p { font-size: 1.1875rem; max-width: 34em; }
+.hero-phone { width: 300px; height: 380px; object-fit: cover; border-radius: 20px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 28px 0; }
+.button {
+  display: inline-block; padding: 10px 20px; border-radius: 8px;
+  background: var(--button-bg); color: #fff; font-size: 1rem; font-weight: 600; text-decoration: none;
+}
+.button:hover { text-decoration: underline; }
+.hero .button { background: #fff; color: var(--blue-deep); }
+.hero .button-quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+
+.section-title { margin: 0; font-size: 1.5rem; }
+.codename { color: var(--codename); font-weight: 600; }
+
+.post-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.post-list li {
+  display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 24px;
+  padding-block: 24px; border-bottom: 1px solid var(--border);
+}
+.post-list li:last-child { border-bottom: 0; }
+.post-list time { color: var(--muted); font-size: 0.9375rem; line-height: 1.75rem; font-variant-numeric: tabular-nums; }
+.post-list h2 { margin: 0; font-size: 1.3125rem; line-height: 1.75rem; }
+.post-list p { margin: 4px 0 0; max-width: 60ch; }
+.post-list .codename { font-size: 0.9375rem; }
+
+.pagination { display: flex; gap: 12px; }
+
+/* Posts */
+
+.post { max-width: 760px; padding-block: 40px 64px; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; color: var(--muted); }
+.cover { display: block; width: 100%; margin-top: 28px; border-radius: 16px; }
+.cover-generated {
+  position: relative; overflow: hidden; display: grid; place-items: center;
+  height: clamp(150px, 30vw, 230px); background: var(--blue-deep);
+}
+.cover-generated span {
+  position: relative; padding: 8px 28px; border-radius: 10px; background: #fff; color: var(--blue-deep);
+  font-size: clamp(1.4rem, 5vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em;
+}
+.prose { margin-top: 28px; overflow-wrap: break-word; }
+.prose h3 { margin: 2em 0 0.5em; font-size: 1.3125rem; }
+.prose li + li { margin-top: 4px; }
+.prose img { border-radius: 12px; }
+.prose code { background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
+.post-nav {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+  margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.post-nav a { font-weight: 600; text-decoration: none; }
+.post-nav a:hover { text-decoration: underline; }
+.post-nav small { display: block; color: var(--muted); font-weight: 400; }
+.post-nav .older { margin-left: auto; text-align: right; }
+
+@media (max-width: 720px) {
+  .hero .container { grid-template-columns: 1fr; gap: 32px; }
+  .hero-phone { width: 100%; height: 300px; }
+  .hero .triangles { opacity: 0.25; -webkit-mask-image: none; mask-image: none; }
+  .post-list li { grid-template-columns: 1fr; }
+}

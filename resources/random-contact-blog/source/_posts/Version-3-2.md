@@ -1,9 +1,11 @@
 ---
-title: Version-3.2
+title: Version 3.2
 date: 2018-07-07 06:55:51
-tags:
+tags: release
+codename: Blackbird
+cover: /images/feature_graphic_v2.png
+summary: Runtime permissions, and a proper screen for phones with no contacts.
 ---
-<img alt="Random Contact" src="/random-contact/images/feature_graphic_v2.png"/>
 Version 3.2 codenamed 'blackbird' is complete and available for download.
 
 The changelog for this release are below.
@@ -21,8 +23,8 @@ A new reusable Fragment for checking the permission which contains some boilerpl
 soon available with the next version of libAeApps.
 
 ### No Contacts View
-The results of Alpha testing done by Google Play used to fail as the emulators ddidn't contain any contacts. In practice, 
-this edge scenario should only come when the app is installed on a new device. Neverthless, all tests in Google Play 
+The results of Alpha testing done by Google Play used to fail as the emulators didn't contain any contacts. In practice, 
+this edge scenario should only come when the app is installed on a new device. Nevertheless, all tests in Google Play 
 pre release are passing now.
 
 Download from the <a href="https://play.google.com/store/apps/details?id=com.ae.apps.randomcontact">Play Store</a> now.
