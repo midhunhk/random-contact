@@ -81,6 +81,10 @@
                 android:text="@string/app_disclaimer"
                 android:textSize="16sp" />
 
+            <include
+                android:id="@+id/tipJarCard"
+                layout="@layout/tip_jar_card" />
+
         </LinearLayout>
 
         <LinearLayout

@@ -4,6 +4,7 @@
 
 #### Random Contact 6.0.0 [Unreleased]
 - #38 Pick random contacts from a label in your contacts app
+- #59 Support development with an optional tip, from the About tab
 - #60 Upgrade to lib-aeapps 6.0
 - Requires Android 8.0 or newer
 

@@ -25,6 +25,8 @@ class AppPreferences(private val store: PreferenceStore) {
         private val REDESIGN_MESSAGE_SHOWN =
             PreferenceKey.booleanKey("pref_key_version_4_redesign_msg_shown")
 
+        private val TIP_PENDING = PreferenceKey.booleanKey("pref_key_tip_pending")
+
         @Volatile
         private var instance: AppPreferences? = null
 
@@ -61,5 +63,12 @@ class AppPreferences(private val store: PreferenceStore) {
 
     suspend fun setRedesignMessageShown() = withContext(NonCancellable) {
         store.set(REDESIGN_MESSAGE_SHOWN, true)
+    }
+
+    /** Whether a tip was waiting for payment when the app last heard of it. */
+    suspend fun isTipPending(): Boolean = store.get(TIP_PENDING)
+
+    suspend fun setTipPending(pending: Boolean) = withContext(NonCancellable) {
+        store.set(TIP_PENDING, pending)
     }
 }

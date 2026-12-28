@@ -25,6 +25,7 @@ aeapps-models = { group = "com.github.midhunhk.lib-aeapps", name = "models", ver
 aeapps-permissions = { group = "com.github.midhunhk.lib-aeapps", name = "permissions", version.ref = "libAeapps" }
 aeapps-preferences = { group = "com.github.midhunhk.lib-aeapps", name = "preferences", version.ref = "libAeapps" }
 aeapps-testing = { group = "com.github.midhunhk.lib-aeapps", name = "testing", version.ref = "libAeapps" }
+aeapps-tipjar = { group = "com.github.midhunhk.lib-aeapps", name = "tipjar", version.ref = "libAeapps" }
 aeapps-ui = { group = "com.github.midhunhk.lib-aeapps", name = "ui", version.ref = "libAeapps" }
 aeapps-utilities = { group = "com.github.midhunhk.lib-aeapps", name = "utilities", version.ref = "libAeapps" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
