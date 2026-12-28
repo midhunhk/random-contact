@@ -16,6 +16,18 @@ class AppPreferencesTest {
 
         assertEquals(DEFAULT_CONTACT_GROUP, preferences.selectedContactGroup())
         assertFalse(preferences.isRedesignMessageShown())
+        assertFalse(preferences.isTipPending())
+    }
+
+    @Test
+    fun pendingTip_isRememberedUntilItCompletes() = runTest {
+        val preferences = AppPreferences(FakePreferenceStore())
+
+        preferences.setTipPending(true)
+        assertTrue(preferences.isTipPending())
+
+        preferences.setTipPending(false)
+        assertFalse(preferences.isTipPending())
     }
 
     /** The key names of versions up to 5.2; renaming one would lose the user's choice on update. */

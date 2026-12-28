@@ -141,5 +141,9 @@
             app:icon="@drawable/ic_file_text"
             app:iconTint="?attr/colorOnSurface" />
 
+        <include
+            android:id="@+id/tipJarCard"
+            layout="@layout/tip_jar_card" />
+
     </LinearLayout>
 </ScrollView>
