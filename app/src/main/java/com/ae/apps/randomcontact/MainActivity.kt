@@ -97,12 +97,12 @@ class MainActivity : AppCompatActivity(), AppRequestPermission {
     @SuppressLint("InflateParams")
     private suspend fun showMessageAsBottomSheet() {
         val appPreferences = AppPreferences.getInstance(this)
-        if (!appPreferences.isRedesignMessageShown()) {
+        if (!appPreferences.isUpdateMessageShown()) {
             val bottomSheetLayout = layoutInflater.inflate(R.layout.bottom_sheet_dialog, null)
             val messageCloseButton = bottomSheetLayout.findViewById<View>(R.id.btnMessageClose)
             messageCloseButton.setOnClickListener {
                 bottomSheetDialog.dismiss()
-                lifecycleScope.launch { appPreferences.setRedesignMessageShown() }
+                lifecycleScope.launch { appPreferences.setUpdateMessageShown(true) }
             }
             bottomSheetDialog = BottomSheetDialog(this)
             bottomSheetDialog.setContentView(bottomSheetLayout)

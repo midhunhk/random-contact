@@ -19,12 +19,12 @@ class AppPreferences(private val store: PreferenceStore) {
     companion object {
         private const val STORE_NAME = "settings"
 
-        // The names used by versions up to 5.2; changing them loses the saved values
+        // The name used by versions up to 5.2; changing it loses the saved value
         private val SELECTED_CONTACT_GROUP =
             PreferenceKey.stringKey("pref_key_selected_contact_group", DEFAULT_CONTACT_GROUP)
-        private val REDESIGN_MESSAGE_SHOWN =
-            PreferenceKey.booleanKey("pref_key_version_4_redesign_msg_shown")
 
+        // Use a new name to show a new message, also to those who closed the previous one
+        private val UPDATE_MESSAGE_SHOWN = PreferenceKey.booleanKey("pref_key_version_6_msg_shown")
         private val TIP_PENDING = PreferenceKey.booleanKey("pref_key_tip_pending")
 
         @Volatile
@@ -40,7 +40,7 @@ class AppPreferences(private val store: PreferenceStore) {
             context,
             name,
             importFrom = listOf(
-                LegacyPreferences.defaultPreferences(SELECTED_CONTACT_GROUP, REDESIGN_MESSAGE_SHOWN)
+                LegacyPreferences.defaultPreferences(SELECTED_CONTACT_GROUP)
             )
         )
     }
@@ -59,10 +59,10 @@ class AppPreferences(private val store: PreferenceStore) {
     }
 
     /** Whether the user has closed the message about what is new. */
-    suspend fun isRedesignMessageShown(): Boolean = store.get(REDESIGN_MESSAGE_SHOWN)
+    suspend fun isUpdateMessageShown(): Boolean = store.get(UPDATE_MESSAGE_SHOWN)
 
-    suspend fun setRedesignMessageShown() = withContext(NonCancellable) {
-        store.set(REDESIGN_MESSAGE_SHOWN, true)
+    suspend fun setUpdateMessageShown(shown: Boolean) = withContext(NonCancellable) {
+        store.set(UPDATE_MESSAGE_SHOWN, shown)
     }
 
     /** Whether a tip was waiting for payment when the app last heard of it. */

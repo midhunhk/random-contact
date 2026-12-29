@@ -84,7 +84,7 @@ class TipJarTest {
         scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         eventually { onView(withText(TipJarR.string.tipjar_thanks)).perform(scrollTo()).check(matches(isDisplayed())) }
 
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         openAbout()
         eventually { onView(withText(SMALL)).perform(scrollTo()).check(matches(isDisplayed())) }
         onView(withId(TipJarR.id.tipJarMessage)).check(matches(withEffectiveVisibility(Visibility.GONE)))
@@ -143,7 +143,7 @@ class TipJarTest {
 
     @Test
     fun withoutAPendingTip_startingTheAppDoesNotConnectToGooglePlay() = launch {
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         Thread.sleep(500)
         assertEquals(0, clients.size)
     }
@@ -152,7 +152,7 @@ class TipJarTest {
         ActivityScenario.launch(MainActivity::class.java).use(block)
 
     private fun openAbout() {
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
     }
 
     private fun tapSmallTip() {

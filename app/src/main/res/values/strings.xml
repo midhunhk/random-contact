@@ -72,14 +72,8 @@
     <string name="str_dialog_delete">Delete</string>
     <string name="str_dialog_cancel">Cancel</string>
     <string name="str_dialog_ok">OK</string>
-    <string name="str_bottom_message_title">Major Update</string>
-
-    <string name="str_bottom_message_content">
-        <li>Version 5.2 (Pulsar)</li>\n
-        <li>Upgrade Target Android API</li>\n
-        <li>Upgrade dependent libraries</li>\n
-        <li>Bug Fixes and Performance improvements</li>\n
-    </string>
+    <string name="str_bottom_message_title">What\'s new</string>
+    <string name="str_bottom_message_content">Version 6.0 (Comet)\n\n\u2022 Pick random contacts from a label in your contacts app\n\u2022 A new About tab, where you can support development with an optional tip\n\u2022 Text and buttons that are easier to read and tap</string>
 
     <string name="str_permission_required_title">Permission Required</string>
     <string name="str_permission_required_desc">Random Contact requires the permission to read contacts to function as designed.</string>
@@ -91,5 +85,12 @@
     <string name="str_content_desc_btn_refresh">Refresh</string>
     <string name="str_content_desc_btn_view_address_book">View in Address book</string>
     <string name="str_content_desc_btn_back">Back</string>
+    <string name="str_content_desc_btn_close">Close</string>
+    <string name="str_content_desc_btn_call">Call</string>
+    <string name="str_content_desc_btn_text">Send a text message</string>
+    <string name="str_content_desc_btn_whatsapp">Send a WhatsApp message</string>
+    <string name="str_content_desc_btn_edit_group">Edit %1$s</string>
+    <string name="str_content_desc_btn_delete_group">Delete %1$s</string>
+    <string name="str_content_desc_btn_remove_member">Remove %1$s</string>
     <string name="str_contact_name_placeholder">Contact Name</string>
 </resources>

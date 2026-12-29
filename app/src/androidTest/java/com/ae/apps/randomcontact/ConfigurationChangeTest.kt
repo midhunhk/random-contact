@@ -61,7 +61,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_onManageGroups_staysOnManageGroups() {
         val scenario = launch()
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
 
         scenario.recreate()
 
@@ -72,7 +72,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_onAbout_staysOnAbout() {
         val scenario = launch()
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
 
         scenario.recreate()
 
@@ -82,7 +82,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withAddGroupDialogOpen_keepsTheDialogAndTypedName() {
         val scenario = launch()
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         onView(withId(R.id.btnAddGroup)).perform(click())
         onView(withId(R.id.txtGroupName)).perform(typeText("Work"), closeSoftKeyboard())
 
@@ -101,7 +101,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withEditGroupDialogOpen_keepsTheGroupBeingEdited() {
         val scenario = launchWithGroup(ContactGroup(name = "Friends", selectedContacts = "998,999"))
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         // The group list is loaded asynchronously from the database
         waitForView(R.id.btnEditContactGroup).perform(click())
         onView(withId(R.id.btnSave)).check(matches(withText(R.string.str_contact_group_update)))
@@ -121,7 +121,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withEditGroupDialogOpen_keepsTheNameTheUserChanged() {
         val scenario = launchWithGroup(ContactGroup(name = "Friends", selectedContacts = "999"))
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         // The group list is loaded asynchronously from the database
         waitForView(R.id.btnEditContactGroup).perform(click())
         // Not typed: the keyboard can add a second space

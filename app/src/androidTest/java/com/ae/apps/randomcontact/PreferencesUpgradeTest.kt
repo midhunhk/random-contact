@@ -6,7 +6,6 @@ import com.ae.apps.randomcontact.preferences.AppPreferences
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -29,7 +28,8 @@ class PreferencesUpgradeTest {
         val preferences = AppPreferences(AppPreferences.createStore(context, storeName))
 
         assertEquals("42", preferences.selectedContactGroup())
-        assertTrue(preferences.isRedesignMessageShown())
+        // Closing the message of an earlier version does not hide the one for this version
+        assertFalse(preferences.isUpdateMessageShown())
         assertFalse(oldPreferences.contains("pref_key_selected_contact_group"))
 
         context.filesDir.resolve("datastore/$storeName.preferences_pb").delete()

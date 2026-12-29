@@ -123,7 +123,7 @@
                     android:layout_gravity="center"
                     android:layout_marginBottom="@dimen/unit_xl"
                     android:background="?android:selectableItemBackground"
-                    android:contentDescription="@string/empty_text"
+                    android:contentDescription="@string/str_content_desc_btn_add_group"
                     android:padding="@dimen/unit_m"
                     app:srcCompat="@drawable/ic_add_group"
                     app:tint="?attr/colorSecondary" />

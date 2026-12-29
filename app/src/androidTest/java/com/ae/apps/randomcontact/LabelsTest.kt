@@ -64,7 +64,7 @@ class LabelsTest {
         eventually { onView(withText(LABEL)).check(matches(isChecked())) }
         eventually { onView(withId(R.id.radioAllContacts)).check(matches(isNotChecked())) }
 
-        onView(withId(R.id.action_random_contact)).perform(click())
+        TestSetup.openTab(R.id.action_random_contact)
         repeat(3) {
             eventually { assertEquals(NAME, shownName()) }
             onView(withId(R.id.btnRefresh)).perform(click())
@@ -94,7 +94,7 @@ class LabelsTest {
     }
 
     private fun openManageGroups() {
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
     }
 
     private fun shownName(): String {

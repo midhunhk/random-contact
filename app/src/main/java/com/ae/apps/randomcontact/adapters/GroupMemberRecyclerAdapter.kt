@@ -30,7 +30,10 @@ class GroupMemberRecyclerAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.item = items[position]
-        holder.txtMemberName.text = holder.item!!.name
+        val name = holder.item!!.name
+        holder.txtMemberName.text = name
+        holder.btnRemoveMember.contentDescription =
+            holder.itemView.context.getString(R.string.str_content_desc_btn_remove_member, name)
         holder.btnRemoveMember.setOnClickListener {
             val contactId = holder.item!!.id
             listener.onGroupMemberRemoved(contactId)

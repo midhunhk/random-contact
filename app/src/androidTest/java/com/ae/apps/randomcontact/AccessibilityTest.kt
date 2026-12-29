@@ -15,12 +15,14 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ae.apps.lib.testing.FakeBillingClient
 import com.ae.apps.lib.testing.testProduct
+import com.ae.apps.randomcontact.preferences.AppPreferences
 import com.ae.apps.randomcontact.room.AppDatabase
 import com.ae.apps.randomcontact.room.entities.ContactGroup
 import com.ae.apps.randomcontact.support.SupportViewModel
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
 import com.google.android.apps.common.testing.accessibility.framework.Parameters
 import com.google.android.apps.common.testing.accessibility.framework.checks.ImageContrastCheck
+import com.google.android.apps.common.testing.accessibility.framework.checks.SpeakableTextPresentCheck
 import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
 import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
 import com.google.android.apps.common.testing.accessibility.framework.uielement.AccessibilityHierarchyAndroid
@@ -33,7 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
 
-/** Runs the contrast and touch target checks of Google's Accessibility Scanner on each screen, in light and dark mode. */
+/** Runs the contrast, touch target and description checks of Google's Accessibility Scanner on each screen, in light and dark mode. */
 @RunWith(AndroidJUnit4::class)
 @LargeTest
 class AccessibilityTest {
@@ -66,11 +68,14 @@ class AccessibilityTest {
     private fun checkScreens(nightMode: Int) {
         setNightMode(nightMode)
         val problems = mutableListOf<String>()
+        runBlocking { AppPreferences.getInstance(TestSetup.context).setUpdateMessageShown(false) }
         ActivityScenario.launch(MainActivity::class.java).use {
+            problems += problemsOn("Update message")
+            onView(withId(R.id.btnMessageClose)).perform(click())
             problems += problemsOn("Random Contact")
-            onView(withId(R.id.action_about)).perform(click())
+            TestSetup.openTab(R.id.action_about)
             problems += problemsOn("About")
-            onView(withId(R.id.action_manage_group)).perform(click())
+            TestSetup.openTab(R.id.action_manage_group)
             problems += problemsOn("Manage Groups")
             onView(withId(R.id.btnAddGroup)).perform(click())
             problems += problemsOn("Create Group")
@@ -92,7 +97,7 @@ class AccessibilityTest {
             .copy(Bitmap.Config.ARGB_8888, false)
         val parameters = Parameters().apply { putScreenCapture(BitmapImage(screenshot)) }
 
-        return listOf(TextContrastCheck(), ImageContrastCheck(), TouchTargetSizeCheck())
+        return listOf(TextContrastCheck(), ImageContrastCheck(), TouchTargetSizeCheck(), SpeakableTextPresentCheck())
             .flatMap { it.runCheckOnHierarchy(hierarchy, null, parameters) }
             .filter { it.type == AccessibilityCheckResultType.ERROR || it.type == AccessibilityCheckResultType.WARNING }
             // Decoration, such as the pattern in the toolbar, needs no contrast

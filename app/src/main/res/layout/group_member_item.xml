@@ -29,7 +29,7 @@
         android:background="@android:color/transparent"
         android:padding="@dimen/unit_s"
         android:layout_centerVertical="true"
-        android:contentDescription="@string/empty_text"
+        tools:ignore="ContentDescription"
         android:layout_alignParentRight="true"
         android:layout_alignParentEnd="true"/>
 
