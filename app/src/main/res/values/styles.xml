@@ -65,6 +65,11 @@
         <item name="closeIcon">@drawable/ic_search_clear</item>
     </style>
 
+    <!-- An opaque background, as the text is hard to read on the lighter default -->
+    <style name="snackbarStyle" parent="Widget.MaterialComponents.Snackbar">
+        <item name="backgroundOverlayColorAlpha">1</item>
+    </style>
+
     <style name="radioButtonStyle" parent="Widget.MaterialComponents.CompoundButton.RadioButton">
         <item name="useMaterialThemeColors">false</item>
         <item name="buttonTint">@color/radio_button_tint</item>
