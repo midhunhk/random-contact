@@ -15,7 +15,8 @@
     <ImageView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:layout_alignParentStart="true"
         app:srcCompat="@drawable/ic_header_design_start"
         android:layout_alignParentLeft="true" />
@@ -31,7 +32,8 @@
     <ImageView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:layout_alignParentRight="true"
         android:layout_alignParentEnd="true"
         app:srcCompat="@drawable/ic_header_design_end" />

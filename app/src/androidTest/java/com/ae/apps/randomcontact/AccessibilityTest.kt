@@ -1,0 +1,111 @@
+package com.ae.apps.randomcontact
+
+import android.graphics.Bitmap
+import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ae.apps.lib.testing.FakeBillingClient
+import com.ae.apps.lib.testing.testProduct
+import com.ae.apps.randomcontact.room.AppDatabase
+import com.ae.apps.randomcontact.room.entities.ContactGroup
+import com.ae.apps.randomcontact.support.SupportViewModel
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
+import com.google.android.apps.common.testing.accessibility.framework.Parameters
+import com.google.android.apps.common.testing.accessibility.framework.checks.ImageContrastCheck
+import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
+import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
+import com.google.android.apps.common.testing.accessibility.framework.uielement.AccessibilityHierarchyAndroid
+import com.google.android.apps.common.testing.accessibility.framework.utils.contrast.BitmapImage
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.Locale
+
+/** Runs the contrast and touch target checks of Google's Accessibility Scanner on each screen, in light and dark mode. */
+@RunWith(AndroidJUnit4::class)
+@LargeTest
+class AccessibilityTest {
+
+    private val createRealClient = SupportViewModel.createBillingClient
+
+    @Before
+    fun setUp() {
+        TestSetup.prepareApp()
+        runBlocking {
+            AppDatabase.getInstance(TestSetup.context).contactGroupDao()
+                .insert(ContactGroup(id = 1, name = "Friends", selectedContacts = "1"))
+        }
+        SupportViewModel.createBillingClient = { FakeBillingClient(listOf(testProduct("tip_small", "Small tip"))) }
+    }
+
+    @After
+    fun tearDown() {
+        SupportViewModel.createBillingClient = createRealClient
+        setNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        TestSetup.prepareApp()
+    }
+
+    @Test
+    fun lightMode() = checkScreens(AppCompatDelegate.MODE_NIGHT_NO)
+
+    @Test
+    fun darkMode() = checkScreens(AppCompatDelegate.MODE_NIGHT_YES)
+
+    private fun checkScreens(nightMode: Int) {
+        setNightMode(nightMode)
+        val problems = mutableListOf<String>()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            problems += problemsOn("Random Contact")
+            onView(withId(R.id.action_about)).perform(click())
+            problems += problemsOn("About")
+            onView(withId(R.id.action_manage_group)).perform(click())
+            problems += problemsOn("Manage Groups")
+            onView(withId(R.id.btnAddGroup)).perform(click())
+            problems += problemsOn("Create Group")
+            onView(withId(R.id.btnSelectMembers)).perform(click())
+            // The button to clear the search shows once there is text
+            onView(withId(androidx.appcompat.R.id.search_src_text)).perform(replaceText("a"), closeSoftKeyboard())
+            problems += problemsOn("Contact picker")
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    private fun problemsOn(screen: String): List<String> {
+        // Contacts, groups and tips are loaded asynchronously
+        Thread.sleep(1000)
+        lateinit var hierarchy: AccessibilityHierarchyAndroid
+        onView(isRoot()).check { root: View, _ -> hierarchy = AccessibilityHierarchyAndroid.newBuilder(root).build() }
+        // Without a screenshot, the checks skip every text whose background they can't tell
+        val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            .copy(Bitmap.Config.ARGB_8888, false)
+        val parameters = Parameters().apply { putScreenCapture(BitmapImage(screenshot)) }
+
+        return listOf(TextContrastCheck(), ImageContrastCheck(), TouchTargetSizeCheck())
+            .flatMap { it.runCheckOnHierarchy(hierarchy, null, parameters) }
+            .filter { it.type == AccessibilityCheckResultType.ERROR || it.type == AccessibilityCheckResultType.WARNING }
+            // Decoration, such as the pattern in the toolbar, needs no contrast
+            .filter { it.element?.isImportantForAccessibility != false }
+            // SearchView extends the touch area of its text field to its own height
+            .filterNot {
+                it.sourceCheckClass == TouchTargetSizeCheck::class.java &&
+                    it.element?.resourceName?.endsWith("/search_src_text") == true
+            }
+            .map { "$screen, ${it.element?.resourceName} \"${it.element?.text}\": ${it.getMessage(Locale.ENGLISH)}" }
+    }
+
+    private fun setNightMode(mode: Int) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppCompatDelegate.setDefaultNightMode(mode) }
+    }
+}
