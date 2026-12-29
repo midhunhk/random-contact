@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The blue of the theme is too dark to read on a card -->
+    <color name="tip_button_text">@color/white</color>
+</resources>

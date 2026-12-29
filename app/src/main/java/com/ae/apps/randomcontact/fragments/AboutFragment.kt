@@ -60,15 +60,23 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
     }
 
     private fun setupViews() {
-        binding.viewSourceCode.setOnClickListener {
+        val context = requireContext()
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        binding.header.appVersion.text = getString(R.string.app_version, version, getString(R.string.app_codename))
+
+        binding.links.viewWhatsNew.setOnClickListener {
+            requireActivity().showWebPage(getString(R.string.blog_url))
+        }
+
+        binding.links.viewSourceCode.setOnClickListener {
             requireActivity().showWebPage(getString(R.string.github_source_url))
         }
 
-        binding.viewLicense.setOnClickListener {
+        binding.links.viewLicense.setOnClickListener {
             requireActivity().showInfoDialog(R.string.action_license, R.string.str_license)
         }
 
-        binding.viewPrivacyPolicy.setOnClickListener {
+        binding.links.viewPrivacyPolicy.setOnClickListener {
             requireActivity().showWebPage(getString(R.string.privacy_policy_url))
         }
     }

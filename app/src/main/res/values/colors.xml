@@ -21,4 +21,5 @@
     <color name="app_black_900_alpha_020">#33000000</color>
     <color name="app_black_900_alpha_085">#D9000000</color>
     <color name="app_black_900_alpha_060">#99000000</color>
+    <color name="tip_button_text">@color/color_random_blue_700</color>
 </resources>

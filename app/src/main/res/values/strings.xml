@@ -1,16 +1,17 @@
 <resources>
     <string name="app_name">Random Contact</string>
-    <string name="app_version">Version 6.0.0 Beta 1 (Comet)</string>
-    <string name="app_release_date">Jan 2027</string>
+    <string name="app_codename" translatable="false">Comet</string>
+    <string name="app_version">Version %1$s (%2$s)</string>
     <string name="app_desc">This app displays a "Random Contact" from your contacts list. Contact an old friend today!</string>
-    <string name="app_disclaimer">This is an open source project designed and developed in my free time. \nAll the contact data shown are retrieved from the device and not processed, stored or shared by the app.</string>
-    <string name="app_developer_info">Designed and developed: ae app labs</string>
+    <string name="app_disclaimer">This is an open source project designed and developed in my free time.\n\nAll the contact data shown are retrieved from the device and not processed, stored or shared by the app.</string>
+    <string name="app_developer_info">Designed and developed by ae app labs</string>
 
     <string name="empty_text">Empty Text</string>
     <string name="empty_count">0</string>
     <string name="empty_set">This contact does not have any phone numbers.</string>
 
     <string name="github_source_url" translatable="false">https://github.com/midhunhk/random-contact</string>
+    <string name="blog_url" translatable="false">https://www.midhunhk.com/random-contact/</string>
     <string name="privacy_policy_url" translatable="false">https://ae-app-labs.github.io/privacy-policy/random-contact</string>
 
     <!-- Actions -->
@@ -23,6 +24,7 @@
     <string name="action_call">Call</string>
     <string name="action_whatsapp_message">WhatsApp</string>
     <string name="action_license">View License</string>
+    <string name="action_whats_new">What\'s new</string>
     <string name="action_source">View Source</string>
     <string name="action_message">Text</string>
     <string name="action_view_contact">View in Address Book</string>
