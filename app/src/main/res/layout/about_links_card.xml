@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/aboutCardStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/unit_s"
+        android:paddingBottom="@dimen/unit_s">
+
+        <Button
+            android:id="@+id/viewWhatsNew"
+            style="@style/aboutLinkStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_whats_new"
+            app:icon="@drawable/ic_star" />
+
+        <Button
+            android:id="@+id/viewSourceCode"
+            style="@style/aboutLinkStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_source"
+            app:icon="@drawable/ic_github" />
+
+        <Button
+            android:id="@+id/viewLicense"
+            style="@style/aboutLinkStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_license"
+            app:icon="@drawable/ic_file_text" />
+
+        <Button
+            android:id="@+id/viewPrivacyPolicy"
+            style="@style/aboutLinkStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/str_privacy_policy"
+            app:icon="@drawable/ic_file_text" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
