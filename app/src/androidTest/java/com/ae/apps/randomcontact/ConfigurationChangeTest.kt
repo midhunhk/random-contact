@@ -7,6 +7,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -123,7 +124,8 @@ class ConfigurationChangeTest {
         onView(withId(R.id.action_manage_group)).perform(click())
         // The group list is loaded asynchronously from the database
         waitForView(R.id.btnEditContactGroup).perform(click())
-        onView(withId(R.id.txtGroupName)).perform(typeText(" old"), closeSoftKeyboard())
+        // Not typed: the keyboard can add a second space
+        onView(withId(R.id.txtGroupName)).perform(replaceText("Friends old"), closeSoftKeyboard())
 
         scenario.recreate()
 

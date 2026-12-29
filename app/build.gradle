@@ -65,6 +65,13 @@ kotlin {
     jvmToolchain(17)
 }
 
+// ThemeContrastTest reads the colours and themes, so changes to them must run the tests again
+tasks.withType(Test).configureEach {
+    inputs.files(fileTree('src/main/res') { include 'values*/*.xml' })
+            .withPropertyName('themeResources')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
 
     implementation libs.kotlin.stdlib.v240
@@ -102,6 +109,7 @@ dependencies {
 
     androidTestImplementation libs.aeapps.testing
     androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.accessibility
     androidTestImplementation libs.androidx.espresso.core
     androidTestImplementation libs.androidx.espresso.contrib
     androidTestImplementation libs.androidx.espresso.intents

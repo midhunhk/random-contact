@@ -64,7 +64,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/unit_l"
-            android:hint="@string/str_contact_group_name">
+            android:hint="@string/str_contact_group_name"
+            android:textColorHint="?android:attr/textColorSecondary"
+            app:boxStrokeColor="@color/text_field_stroke">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtGroupName"

@@ -7,7 +7,10 @@
     </style>
 
     <!-- The contact picker screen comes from lib-aeapps; this gives it the look of this app -->
-    <style name="Theme.AeApps.ContactPicker" parent="Theme.RandomContact" />
+    <style name="Theme.AeApps.ContactPicker" parent="Theme.RandomContact">
+        <!-- A larger button to clear the search -->
+        <item name="searchViewStyle">@style/pickerSearchViewStyle</item>
+    </style>
 
     <!-- Widget Styles -->
     <style name="DialogTheme" parent="Theme.RandomContact">
@@ -55,11 +58,16 @@
 
     <!-- Lighter buttons for the tips, which are optional -->
     <style name="ThemeOverlay.RandomContact.TipJar" parent="">
-        <item name="materialButtonStyle">@style/tipButtonStyle</item>
+        <item name="materialButtonStyle">@style/outlineButtonStyle</item>
     </style>
 
-    <style name="tipButtonStyle" parent="outlineButtonStyle">
-        <item name="android:textColor">@color/tip_button_text</item>
+    <style name="pickerSearchViewStyle" parent="Widget.AppCompat.SearchView">
+        <item name="closeIcon">@drawable/ic_search_clear</item>
+    </style>
+
+    <style name="radioButtonStyle" parent="Widget.MaterialComponents.CompoundButton.RadioButton">
+        <item name="useMaterialThemeColors">false</item>
+        <item name="buttonTint">@color/radio_button_tint</item>
     </style>
 
     <style name="Theme.RandomContact.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />

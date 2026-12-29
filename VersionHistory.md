@@ -7,6 +7,8 @@
 - #59 Support development with an optional tip, from the About tab
 - #60 Upgrade to lib-aeapps 6.0
 - New layout for the About tab, with a link to what is new
+- Text, icons and buttons are easier to read, in light and dark mode
+- Larger buttons that are easier to tap
 - Requires Android 8.0 or newer
 
 ### Version 5.2 (Pulsar)
