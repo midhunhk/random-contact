@@ -28,7 +28,7 @@
         android:layout_toStartOf="@+id/btnDeleteContactGroup"
         android:layout_toLeftOf="@+id/btnDeleteContactGroup"
         android:background="@android:color/transparent"
-        android:contentDescription="@string/empty_text"
+        tools:ignore="ContentDescription"
         android:padding="@dimen/unit_s"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_edit_group"
@@ -44,7 +44,7 @@
         android:layout_alignParentRight="true"
         android:layout_centerInParent="true"
         android:background="@android:color/transparent"
-        android:contentDescription="@string/empty_text"
+        tools:ignore="ContentDescription"
         android:padding="@dimen/unit_s"
         app:srcCompat="@drawable/ic_remove_group"
         app:tint="?attr/colorOnSurface" />

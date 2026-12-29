@@ -15,8 +15,17 @@ class AppPreferencesTest {
         val preferences = AppPreferences(FakePreferenceStore())
 
         assertEquals(DEFAULT_CONTACT_GROUP, preferences.selectedContactGroup())
-        assertFalse(preferences.isRedesignMessageShown())
+        assertFalse(preferences.isUpdateMessageShown())
         assertFalse(preferences.isTipPending())
+    }
+
+    @Test
+    fun updateMessage_isShownOnlyUntilItIsClosed() = runTest {
+        val preferences = AppPreferences(FakePreferenceStore())
+
+        preferences.setUpdateMessageShown(true)
+
+        assertTrue(preferences.isUpdateMessageShown())
     }
 
     @Test
@@ -30,19 +39,13 @@ class AppPreferencesTest {
         assertFalse(preferences.isTipPending())
     }
 
-    /** The key names of versions up to 5.2; renaming one would lose the user's choice on update. */
+    /** The key name of versions up to 5.2; renaming it would lose the user's choice on update. */
     @Test
-    fun readsValuesUnderTheNamesUsedByEarlierVersions() = runTest {
+    fun readsValuesUnderTheNameUsedByEarlierVersions() = runTest {
         val preferences = AppPreferences(
-            FakePreferenceStore(
-                mapOf(
-                    "pref_key_selected_contact_group" to "42",
-                    "pref_key_version_4_redesign_msg_shown" to true
-                )
-            )
+            FakePreferenceStore(mapOf("pref_key_selected_contact_group" to "42"))
         )
 
         assertEquals("42", preferences.selectedContactGroup())
-        assertTrue(preferences.isRedesignMessageShown())
     }
 }

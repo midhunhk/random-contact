@@ -30,14 +30,14 @@ class AboutTest {
         val context = TestSetup.context
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
 
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
 
         onView(withId(R.id.appVersion)).check(matches(withText(containsString(version))))
     }
 
     @Test
     fun linksOpenTheirPages(): Unit = TestSetup.launchMainActivity().use {
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
         Intents.init()
         try {
             intending(hasAction(Intent.ACTION_VIEW)).respondWith(ActivityResult(Activity.RESULT_OK, null))
@@ -56,7 +56,7 @@ class AboutTest {
 
     @Test
     fun licenseOpensInADialog(): Unit = TestSetup.launchMainActivity().use {
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
         onView(withId(R.id.viewLicense)).perform(scrollTo(), click())
 
         onView(withText(containsString("Apache License"))).check(matches(isDisplayed()))

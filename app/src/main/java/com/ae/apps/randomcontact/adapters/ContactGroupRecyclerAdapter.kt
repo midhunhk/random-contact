@@ -35,7 +35,12 @@ public class ContactGroupRecyclerAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.item = items[position]
-        holder.radioButton.text = holder.item!!.name
+        val name = holder.item!!.name
+        holder.radioButton.text = name
+        // Name the group, as each group has these buttons
+        val context = holder.itemView.context
+        holder.editButton.contentDescription = context.getString(R.string.str_content_desc_btn_edit_group, name)
+        holder.deleteButton.contentDescription = context.getString(R.string.str_content_desc_btn_delete_group, name)
 
         holder.radioButton.setOnClickListener {
             val radioButton: RadioButton = it as RadioButton

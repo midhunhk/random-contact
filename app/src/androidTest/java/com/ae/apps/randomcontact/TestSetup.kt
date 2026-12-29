@@ -2,6 +2,10 @@ package com.ae.apps.randomcontact
 
 import android.Manifest
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ae.apps.randomcontact.preferences.AppPreferences
 import com.ae.apps.randomcontact.room.AppDatabase
@@ -30,7 +34,7 @@ object TestSetup {
         runBlocking {
             AppPreferences.getInstance(context).apply {
                 setSelectedContactGroup(DEFAULT_CONTACT_GROUP)
-                setRedesignMessageShown()
+                setUpdateMessageShown(true)
             }
         }
     }
@@ -40,6 +44,12 @@ object TestSetup {
         listOf("input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard").forEach { command ->
             instrumentation.uiAutomation.executeShellCommand(command).close()
         }
+    }
+
+    /** On a slow device a tap can turn into a long press, which only shows a tooltip; this taps again. */
+    fun openTab(tabId: Int) {
+        val nothingToUndo = closeSoftKeyboard()
+        onView(withId(tabId)).perform(click(nothingToUndo))
     }
 
     fun launchMainActivity(): ActivityScenario<MainActivity> {
