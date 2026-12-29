@@ -82,9 +82,12 @@
     
     <string name="str_content_desc_list_members">List of members in the group</string>
     <string name="str_content_desc_btn_add_group">Add a contact group</string>
+    <string name="str_content_desc_btn_add_first_group">Create your first contact group</string>
     <string name="str_content_desc_btn_refresh">Refresh</string>
     <string name="str_content_desc_btn_view_address_book">View in Address book</string>
     <string name="str_content_desc_btn_back">Back</string>
+    <!-- Not only "Random Contact", which is also the name of the app in the About tab -->
+    <string name="str_content_desc_tab_random">Random Contact home</string>
     <string name="str_content_desc_btn_close">Close</string>
     <string name="str_content_desc_btn_call">Call</string>
     <string name="str_content_desc_btn_text">Send a text message</string>
