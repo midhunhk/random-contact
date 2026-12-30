@@ -2,7 +2,7 @@
 
 ### Version 6.0 (Comet)
 
-#### Random Contact 6.0.0 [Unreleased]
+#### Random Contact 6.0.0 [Dec 2026]
 - #38 Pick random contacts from a label in your contacts app
 - #59 Support development with an optional tip, from the About tab
 - #60 Upgrade to lib-aeapps 6.0

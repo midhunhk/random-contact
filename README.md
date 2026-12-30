@@ -1,6 +1,6 @@
 # Random Contact 
 [![Release](https://img.shields.io/github/release/midhunhk/random-contact.svg)](https://github.com/midhunhk/random-contact/releases)
-[![](https://img.shields.io/badge/codename-pulsar-ff3366.svg)](https://github.com/midhunhk/random-contact/wiki/Codenames)
+[![](https://img.shields.io/badge/codename-comet-ff3366.svg)](https://github.com/midhunhk/random-contact/wiki/Codenames)
 
 <img alt="Random Contact" src="https://raw.githubusercontent.com/midhunhk/random-contact/nova/resources/v4/artwork/feature_graphic_v4.0.png" width="820"/>  
 
@@ -10,6 +10,7 @@ This is an experimental, fun and personal project which has been made open sourc
 ## Features
  - Designed based on material design principles
  - Create custom Contact Groups for Random Contact Generation
+ - Pick random contacts from the labels in your contacts app
  - Open Source
 
 ## Play Store
