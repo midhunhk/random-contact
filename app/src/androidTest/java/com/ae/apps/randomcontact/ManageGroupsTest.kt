@@ -20,8 +20,7 @@ class ManageGroupsTest {
 
     @Test
     fun navigateToManageGroups(): Unit = TestSetup.launchMainActivity().use {
-        onView( withId(R.id.action_manage_group) )
-            .perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
 
         onView( withId(R.id.txtManageGroups))
             .check( matches(withText("Manage Groups")))
@@ -35,7 +34,7 @@ class ManageGroupsTest {
 
         val stringToType = "Test Group"
         onView( withId(R.id.txtGroupName))
-            .perform(typeText(stringToType), closeSoftKeyboard())
+            .perform(replaceText(stringToType), closeSoftKeyboard())
 
         onView( withId(R.id.btnSave))
             .perform(click())

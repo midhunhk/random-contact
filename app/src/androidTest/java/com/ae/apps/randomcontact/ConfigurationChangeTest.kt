@@ -8,7 +8,6 @@ import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
-import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -84,7 +83,7 @@ class ConfigurationChangeTest {
         val scenario = launch()
         TestSetup.openTab(R.id.action_manage_group)
         onView(withId(R.id.btnAddGroup)).perform(click())
-        onView(withId(R.id.txtGroupName)).perform(typeText("Work"), closeSoftKeyboard())
+        onView(withId(R.id.txtGroupName)).perform(replaceText("Work"), closeSoftKeyboard())
 
         scenario.recreate()
 
