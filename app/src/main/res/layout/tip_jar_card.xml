@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when Google Play has tips to offer; see AboutFragment -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/aboutCardStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <com.ae.apps.lib.tipjar.TipJarView
+        android:id="@+id/tipJar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/unit_l"
+        android:theme="@style/ThemeOverlay.RandomContact.TipJar" />
+
+</com.google.android.material.card.MaterialCardView>

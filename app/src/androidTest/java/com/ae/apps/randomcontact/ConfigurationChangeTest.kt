@@ -7,7 +7,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.typeText
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -60,7 +60,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_onManageGroups_staysOnManageGroups() {
         val scenario = launch()
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
 
         scenario.recreate()
 
@@ -71,7 +71,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_onAbout_staysOnAbout() {
         val scenario = launch()
-        onView(withId(R.id.action_about)).perform(click())
+        TestSetup.openTab(R.id.action_about)
 
         scenario.recreate()
 
@@ -81,9 +81,9 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withAddGroupDialogOpen_keepsTheDialogAndTypedName() {
         val scenario = launch()
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         onView(withId(R.id.btnAddGroup)).perform(click())
-        onView(withId(R.id.txtGroupName)).perform(typeText("Work"), closeSoftKeyboard())
+        onView(withId(R.id.txtGroupName)).perform(replaceText("Work"), closeSoftKeyboard())
 
         scenario.recreate()
 
@@ -100,7 +100,7 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withEditGroupDialogOpen_keepsTheGroupBeingEdited() {
         val scenario = launchWithGroup(ContactGroup(name = "Friends", selectedContacts = "998,999"))
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         // The group list is loaded asynchronously from the database
         waitForView(R.id.btnEditContactGroup).perform(click())
         onView(withId(R.id.btnSave)).check(matches(withText(R.string.str_contact_group_update)))
@@ -120,10 +120,11 @@ class ConfigurationChangeTest {
     @Test
     fun recreate_withEditGroupDialogOpen_keepsTheNameTheUserChanged() {
         val scenario = launchWithGroup(ContactGroup(name = "Friends", selectedContacts = "999"))
-        onView(withId(R.id.action_manage_group)).perform(click())
+        TestSetup.openTab(R.id.action_manage_group)
         // The group list is loaded asynchronously from the database
         waitForView(R.id.btnEditContactGroup).perform(click())
-        onView(withId(R.id.txtGroupName)).perform(typeText(" old"), closeSoftKeyboard())
+        // Not typed: the keyboard can add a second space
+        onView(withId(R.id.txtGroupName)).perform(replaceText("Friends old"), closeSoftKeyboard())
 
         scenario.recreate()
 

@@ -103,6 +103,7 @@ class RandomContactFragment : Fragment() {
                 RandomContactResult.NoContacts -> showMessage(R.string.str_empty_contact_list)
                 RandomContactResult.GroupMembersNotFound ->
                     showMessage(R.string.str_group_contacts_not_found)
+                RandomContactResult.NobodyInLabel -> showMessage(R.string.str_label_no_contacts)
             }
         }
     }

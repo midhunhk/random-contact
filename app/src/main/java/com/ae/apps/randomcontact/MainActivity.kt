@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -15,6 +16,7 @@ import com.ae.apps.randomcontact.fragments.ManageGroupsFragment
 import com.ae.apps.randomcontact.fragments.NoAccessFragment
 import com.ae.apps.randomcontact.fragments.RandomContactFragment
 import com.ae.apps.randomcontact.preferences.AppPreferences
+import com.ae.apps.randomcontact.support.SupportViewModel
 import com.ae.apps.randomcontact.utils.hide
 import com.ae.apps.randomcontact.utils.show
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -33,6 +35,7 @@ class MainActivity : AppCompatActivity(), AppRequestPermission {
         }
     }
 
+    private val supportViewModel: SupportViewModel by viewModels()
     private lateinit var bottomNavigationView: BottomNavigationView
     private lateinit var bottomSheetDialog: BottomSheetDialog
     private lateinit var binding: ActivityMainBinding
@@ -47,6 +50,18 @@ class MainActivity : AppCompatActivity(), AppRequestPermission {
 
         // Check for permissions first and display the appropriate screen
         if (contactsPermission.isGranted()) onPermissionsGranted() else showPermissionsRequiredView()
+
+        lifecycleScope.launch { completePendingTip() }
+    }
+
+    /**
+     * Google Play refunds a purchase the app does not complete within three days, so do not wait for
+     * the user to open the About tab. Without a pending tip this does not connect to Google Play.
+     */
+    private suspend fun completePendingTip() {
+        if (AppPreferences.getInstance(this).isTipPending()) {
+            supportViewModel.tipJar.completePendingTips()
+        }
     }
 
     private fun setupBottomNavigation() {
@@ -82,12 +97,12 @@ class MainActivity : AppCompatActivity(), AppRequestPermission {
     @SuppressLint("InflateParams")
     private suspend fun showMessageAsBottomSheet() {
         val appPreferences = AppPreferences.getInstance(this)
-        if (!appPreferences.isRedesignMessageShown()) {
+        if (!appPreferences.isUpdateMessageShown()) {
             val bottomSheetLayout = layoutInflater.inflate(R.layout.bottom_sheet_dialog, null)
             val messageCloseButton = bottomSheetLayout.findViewById<View>(R.id.btnMessageClose)
             messageCloseButton.setOnClickListener {
                 bottomSheetDialog.dismiss()
-                lifecycleScope.launch { appPreferences.setRedesignMessageShown() }
+                lifecycleScope.launch { appPreferences.setUpdateMessageShown(true) }
             }
             bottomSheetDialog = BottomSheetDialog(this)
             bottomSheetDialog.setContentView(bottomSheetLayout)

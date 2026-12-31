@@ -18,8 +18,8 @@ android {
         targetSdkVersion 37
         compileSdk 37
         buildToolsVersion '37.0.0'
-        versionCode 140
-        versionName "5.2.0"
+        versionCode 143
+        versionName "6.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -65,6 +65,13 @@ kotlin {
     jvmToolchain(17)
 }
 
+// ThemeContrastTest reads the colours and themes, so changes to them must run the tests again
+tasks.withType(Test).configureEach {
+    inputs.files(fileTree('src/main/res') { include 'values*/*.xml' })
+            .withPropertyName('themeResources')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
 
     implementation libs.kotlin.stdlib.v240
@@ -84,6 +91,7 @@ dependencies {
     implementation libs.aeapps.models
     implementation libs.aeapps.permissions
     implementation libs.aeapps.preferences
+    implementation libs.aeapps.tipjar
     implementation libs.aeapps.ui
     implementation libs.aeapps.utilities
 
@@ -99,7 +107,9 @@ dependencies {
     testImplementation "androidx.room:room-testing:$room_version"
     testImplementation libs.kotlinx.coroutines.test
 
+    androidTestImplementation libs.aeapps.testing
     androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.androidx.espresso.accessibility
     androidTestImplementation libs.androidx.espresso.core
     androidTestImplementation libs.androidx.espresso.contrib
     androidTestImplementation libs.androidx.espresso.intents

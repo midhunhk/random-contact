@@ -12,7 +12,7 @@ junit = "4.13.2"
 junitVersion = "1.3.0"
 kotlinStdlib = "2.4.21"
 kotlinxCoroutinesTest = "1.11.0"
-libAeapps = "v6.0.0-rc.01"
+libAeapps = "v6.0.0"
 material = "1.14.0"
 mockitoInline = "5.2.0"
 mockitoKotlin = "2.2.0"
@@ -25,10 +25,12 @@ aeapps-models = { group = "com.github.midhunhk.lib-aeapps", name = "models", ver
 aeapps-permissions = { group = "com.github.midhunhk.lib-aeapps", name = "permissions", version.ref = "libAeapps" }
 aeapps-preferences = { group = "com.github.midhunhk.lib-aeapps", name = "preferences", version.ref = "libAeapps" }
 aeapps-testing = { group = "com.github.midhunhk.lib-aeapps", name = "testing", version.ref = "libAeapps" }
+aeapps-tipjar = { group = "com.github.midhunhk.lib-aeapps", name = "tipjar", version.ref = "libAeapps" }
 aeapps-ui = { group = "com.github.midhunhk.lib-aeapps", name = "ui", version.ref = "libAeapps" }
 aeapps-utilities = { group = "com.github.midhunhk.lib-aeapps", name = "utilities", version.ref = "libAeapps" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-espresso-accessibility = { group = "androidx.test.espresso", name = "espresso-accessibility", version.ref = "espresso" }
 androidx-espresso-contrib = { group = "androidx.test.espresso", name = "espresso-contrib", version.ref = "espresso" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 androidx-espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espresso" }

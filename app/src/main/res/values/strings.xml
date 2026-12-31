@@ -1,16 +1,17 @@
 <resources>
     <string name="app_name">Random Contact</string>
-    <string name="app_version">Version 5.2.0 (Pulsar)</string>
-    <string name="app_release_date">Nov 2026</string>
+    <string name="app_codename" translatable="false">Comet</string>
+    <string name="app_version">Version %1$s (%2$s)</string>
     <string name="app_desc">This app displays a "Random Contact" from your contacts list. Contact an old friend today!</string>
-    <string name="app_disclaimer">This is an open source project designed and developed in my free time. \nAll the contact data shown are retrieved from the device and not processed, stored or shared by the app.</string>
-    <string name="app_developer_info">Designed and developed: ae app labs</string>
+    <string name="app_disclaimer">This is an open source project designed and developed in my free time.\n\nAll the contact data shown are retrieved from the device and not processed, stored or shared by the app.</string>
+    <string name="app_developer_info">Designed and developed by ae app labs</string>
 
     <string name="empty_text">Empty Text</string>
     <string name="empty_count">0</string>
     <string name="empty_set">This contact does not have any phone numbers.</string>
 
     <string name="github_source_url" translatable="false">https://github.com/midhunhk/random-contact</string>
+    <string name="blog_url" translatable="false">https://www.midhunhk.com/random-contact/</string>
     <string name="privacy_policy_url" translatable="false">https://ae-app-labs.github.io/privacy-policy/random-contact</string>
 
     <!-- Actions -->
@@ -23,6 +24,7 @@
     <string name="action_call">Call</string>
     <string name="action_whatsapp_message">WhatsApp</string>
     <string name="action_license">View License</string>
+    <string name="action_whats_new">What\'s new</string>
     <string name="action_source">View Source</string>
     <string name="action_message">Text</string>
     <string name="action_view_contact">View in Address Book</string>
@@ -37,6 +39,13 @@
     <string name="str_opening_contact">Opening contact in Contacts app</string>
     <string name="str_whatsapp_contact_not_found">WhatsApp contact with this number not found. Make sure it has country code.</string>
     <string name="str_no_app_for_action">No app found to open this</string>
+    <string name="str_labels_title">Labels</string>
+    <string name="str_labels_desc">From your contacts app, where you can add and edit them.</string>
+    <string name="str_label_no_contacts">Nobody with the selected label has a phone number</string>
+    <plurals name="str_label_members">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
     <string name="str_last_contacted_on">Last contacted</string>
     <string name="str_contact_now">Contact Now</string>
     <string name="str_top_contacted">Top frequently contacted</string>
@@ -55,7 +64,7 @@
     <string name="str_contact_group_create_title">Create Group</string>
     <string name="str_contact_group_edit_title">Edit Group</string>
     <string name="str_privacy_policy">Privacy Policy</string>
-    <string name="str_select_contact_group">Select a group to generate Random Contacts from, or create a new contact group.</string>
+    <string name="str_select_contact_group">Select a group or label to generate Random Contacts from, or create a new contact group.</string>
     <string name="str_empty_list_groups">No Custom Groups created so far.</string>
     <string name="str_empty_list_create">Create a new group with this button.</string>
     <string name="str_empty_list_members">Select members to be part of this group.</string>
@@ -63,14 +72,8 @@
     <string name="str_dialog_delete">Delete</string>
     <string name="str_dialog_cancel">Cancel</string>
     <string name="str_dialog_ok">OK</string>
-    <string name="str_bottom_message_title">Major Update</string>
-
-    <string name="str_bottom_message_content">
-        <li>Version 5.2 (Pulsar)</li>\n
-        <li>Upgrade Target Android API</li>\n
-        <li>Upgrade dependent libraries</li>\n
-        <li>Bug Fixes and Performance improvements</li>\n
-    </string>
+    <string name="str_bottom_message_title">What\'s new</string>
+    <string name="str_bottom_message_content">Version 6.0 (Comet)\n\n\u2022 Pick random contacts from a label in your contacts app\n\u2022 A new About tab, where you can support development with an optional tip\n\u2022 Text and buttons that are easier to read and tap</string>
 
     <string name="str_permission_required_title">Permission Required</string>
     <string name="str_permission_required_desc">Random Contact requires the permission to read contacts to function as designed.</string>
@@ -79,8 +82,18 @@
     
     <string name="str_content_desc_list_members">List of members in the group</string>
     <string name="str_content_desc_btn_add_group">Add a contact group</string>
+    <string name="str_content_desc_btn_add_first_group">Create your first contact group</string>
     <string name="str_content_desc_btn_refresh">Refresh</string>
     <string name="str_content_desc_btn_view_address_book">View in Address book</string>
     <string name="str_content_desc_btn_back">Back</string>
+    <!-- Not only "Random Contact", which is also the name of the app in the About tab -->
+    <string name="str_content_desc_tab_random">Random Contact home</string>
+    <string name="str_content_desc_btn_close">Close</string>
+    <string name="str_content_desc_btn_call">Call</string>
+    <string name="str_content_desc_btn_text">Send a text message</string>
+    <string name="str_content_desc_btn_whatsapp">Send a WhatsApp message</string>
+    <string name="str_content_desc_btn_edit_group">Edit %1$s</string>
+    <string name="str_content_desc_btn_delete_group">Delete %1$s</string>
+    <string name="str_content_desc_btn_remove_member">Remove %1$s</string>
     <string name="str_contact_name_placeholder">Contact Name</string>
 </resources>

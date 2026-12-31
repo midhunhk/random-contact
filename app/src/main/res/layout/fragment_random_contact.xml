@@ -62,8 +62,10 @@
                     android:id="@+id/btnRefresh"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="@dimen/touch_target_min"
+                    android:minHeight="@dimen/touch_target_min"
                     android:background="?android:selectableItemBackground"
-                    android:contentDescription="@string/str_content_desc_btn_view_address_book"
+                    android:contentDescription="@string/str_content_desc_btn_refresh"
                     android:padding="@dimen/unit_m"
                     android:tint="?attr/colorOnSurface"
                     app:layout_constraintRight_toRightOf="parent"
@@ -74,16 +76,15 @@
                     android:id="@+id/btnAddressBook"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/unit_s"
+                    android:minWidth="@dimen/touch_target_min"
+                    android:minHeight="@dimen/touch_target_min"
                     android:background="?android:selectableItemBackground"
-                    android:contentDescription="@string/str_content_desc_btn_refresh"
+                    android:contentDescription="@string/str_content_desc_btn_view_address_book"
                     android:padding="@dimen/unit_m"
-                    android:layout_marginRight="@dimen/unit_m"
                     android:tint="?attr/colorOnSurface"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/btnRefresh"
-                    app:srcCompat="@drawable/ic_address_book"
-                    android:layout_marginEnd="@dimen/unit_m" />
+                    app:srcCompat="@drawable/ic_address_book" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </com.google.android.material.card.MaterialCardView>

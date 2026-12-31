@@ -4,13 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_centerVertical="true"
-    android:paddingTop="@dimen/unit_s">
+    android:layout_centerVertical="true">
 
     <RadioButton
         android:id="@+id/radioSelected"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_target_min"
         android:layout_alignParentStart="true"
         android:layout_alignParentLeft="true"
         android:layout_toStartOf="@+id/btnEditContactGroup"
@@ -22,13 +22,14 @@
         android:id="@+id/btnEditContactGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minWidth="@dimen/touch_target_min"
+        android:minHeight="@dimen/touch_target_min"
         android:layout_centerInParent="true"
         android:layout_toStartOf="@+id/btnDeleteContactGroup"
         android:layout_toLeftOf="@+id/btnDeleteContactGroup"
         android:background="@android:color/transparent"
-        android:contentDescription="@string/empty_text"
+        tools:ignore="ContentDescription"
         android:padding="@dimen/unit_s"
-        android:layout_marginRight="@dimen/unit_l"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_edit_group"
         app:tint="?attr/colorOnSurface" />
@@ -37,11 +38,13 @@
         android:id="@+id/btnDeleteContactGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minWidth="@dimen/touch_target_min"
+        android:minHeight="@dimen/touch_target_min"
         android:layout_alignParentEnd="true"
         android:layout_alignParentRight="true"
         android:layout_centerInParent="true"
         android:background="@android:color/transparent"
-        android:contentDescription="@string/empty_text"
+        tools:ignore="ContentDescription"
         android:padding="@dimen/unit_s"
         app:srcCompat="@drawable/ic_remove_group"
         app:tint="?attr/colorOnSurface" />
