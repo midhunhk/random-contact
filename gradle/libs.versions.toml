@@ -1,16 +1,17 @@
 [versions]
-activityKtx = "1.13.0"
-agp = "9.5.1"
+activityKtx = "1.13.1"
+agp = "9.5.3"
 constraintlayout = "2.2.2"
 espresso = "3.7.0"
-kotlinStdlibVersion = "2.4.0"
+gradleVersion = "9.5.3"
+kotlinStdlibVersion = "2.5.0"
 lifecycleExtVersion = "1.1.1"
-fragmentKtx = "1.9.1"
-googleDevtoolsKsp = "2.3.13"
-gradle = "9.5.1"
+fragmentKtx = "1.9.2"
+googleDevtoolsKsp = "2.3.14"
+gradle = "9.5.3"
 junit = "4.13.2"
 junitVersion = "1.3.0"
-kotlinStdlib = "2.4.21"
+kotlinStdlib = "2.5.0"
 kotlinxCoroutinesTest = "1.11.0"
 libAeapps = "v6.0.0"
 material = "1.14.0"
@@ -40,6 +41,7 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+gradle-v953 = { module = "com.android.tools.build:gradle", version.ref = "gradleVersion" }
 kotlin-stdlib-v240 = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlinStdlibVersion" }
 lifecycleExt = { group = "android.arch.lifecycle", name = "extensions", version.ref = "lifecycleExtVersion" }
 gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
